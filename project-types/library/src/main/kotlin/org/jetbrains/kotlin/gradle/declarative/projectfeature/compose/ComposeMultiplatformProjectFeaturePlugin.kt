@@ -1,17 +1,21 @@
 package org.jetbrains.kotlin.gradle.declarative.projectfeature.compose
 
+import com.android.build.api.dsl.ApplicationDeclarativeDefinition
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.logging.Logger
 import org.gradle.api.logging.Logging
 import org.gradle.api.plugins.PluginManager
 import org.gradle.features.annotations.BindsProjectFeature
 import org.gradle.features.binding.BuildModel
+import org.gradle.features.binding.Definition
 import org.gradle.features.binding.ProjectFeatureApplicationContext
 import org.gradle.features.binding.ProjectFeatureApplyAction
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
 import org.jetbrains.compose.ComposeExtension
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.android.whenAGPAvailable
 import org.jetbrains.kotlin.gradle.declarative.projecttype.LibraryProjectType
 import javax.inject.Inject
 
@@ -21,36 +25,55 @@ public class ComposeMultiplatformProjectFeaturePlugin : Plugin<Project>, Project
     override fun apply(target: Project): Unit = Unit
 
     override fun bind(builder: ProjectFeatureBindingBuilder) {
-        builder.bindProjectFeature("compose", ComposeLibraryProjectFeatureApplyAction::class)
+        builder.bindProjectFeature("compose", ComposeLibraryApplyAction::class)
             .withUnsafeApplyAction()
+        whenAGPAvailable {
+            builder.bindProjectFeature("compose", ComposeAndroidApplicationApplyAction::class)
+                .withUnsafeApplyAction()
+        }
     }
 
-    internal abstract class ComposeLibraryProjectFeatureApplyAction : ProjectFeatureApplyAction<ComposeDefinition, BuildModel.None, LibraryProjectType> {
+    internal abstract class ComposeProjectFeatureApplyAction<D : ComposeDefinition, P : Definition<*>> : ProjectFeatureApplyAction<D, BuildModel.None, P> {
 
         @get:Inject
-        abstract val pluginManager: PluginManager
+        protected abstract val pluginManager: PluginManager
 
         @get:Inject
-        abstract val project: Project
+        protected abstract val project: Project
 
-        private val logger = Logging.getLogger(this::class.simpleName)
+        protected val logger: Logger = Logging.getLogger(this::class.simpleName)
 
         override fun apply(
             context: ProjectFeatureApplicationContext,
-            definition: ComposeDefinition,
+            definition: D,
             buildModel: BuildModel.None,
-            parentDefinition: LibraryProjectType
+            parentDefinition: P
         ) {
-            logger.info("Applying Compose Multiplatform software feature to the library project.")
+            logger.info("Applying Compose Multiplatform project feature to the project.")
 
             pluginManager.apply("org.jetbrains.compose")
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+            wireComposeMultiplatform(definition, parentDefinition)
         }
 
-        private inline fun withComposeMultiplatform(crossinline action: ComposeExtension.() -> Unit) {
+        open fun wireComposeMultiplatform(definition: D, parentDefinition: P) = Unit
+
+        @Suppress("unused")
+        protected inline fun withComposeMultiplatform(crossinline action: ComposeExtension.() -> Unit) {
             pluginManager.withPlugin("org.jetbrains.compose") {
                 project.extensions.getByType(ComposeExtension::class.java).action()
             }
+        }
+    }
+
+    internal abstract class ComposeLibraryApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, LibraryProjectType>()
+
+    internal abstract class ComposeAndroidApplicationApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, ApplicationDeclarativeDefinition>() {
+
+        override fun wireComposeMultiplatform(definition: ComposeDefinition, parentDefinition: ApplicationDeclarativeDefinition) {
+            parentDefinition.buildFeatures.compose = true
+            // By default, Compose runtime is not present for Android projects, so we add it manually
+            project.dependencies.add("implementation", "androidx.compose.runtime:runtime:+")
         }
     }
 }
