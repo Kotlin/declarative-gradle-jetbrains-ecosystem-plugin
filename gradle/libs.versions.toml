@@ -1,10 +1,11 @@
 [versions]
-kotlin = "2.5.0-Beta2"
+kotlin = "2.5.0-RC2"
 spring = "4.0.6"
 junit = "6.1.3"
 android-gradle-plugin = "9.4.1"
 composeMultiplatform = "1.12.1"
 swift-java = "0.7.0"
+serialization-json = "1.13.0"
 
 [libraries]
 kotlin-gradle-plugin-api = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-api", version.ref = "kotlin" }
@@ -20,6 +21,7 @@ compose-compiler = { module = "org.jetbrains.kotlin.plugin.compose:org.jetbrains
 jetbrains-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "kotlin" }
 swiftkit-core = { module = "org.swift.swiftkit:swiftkit-core", version.ref = "swift-java" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm", version.ref = "serialization-json" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

@@ -17,10 +17,11 @@ dependencies {
     api(project(":common"))
 
     implementation(libs.swiftkit.core)
+    implementation(libs.kotlin.compiler)
     implementation(libs.jetbrains.compose)
     implementation(libs.compose.compiler)
+    compileOnly(libs.kotlinx.serialization.json)
     compileOnly(libs.jetbrains.compose.runtime)
-    compileOnly(libs.kotlin.compiler)
 }
 
 commonPublishing {
