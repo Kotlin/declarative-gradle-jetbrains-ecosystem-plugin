@@ -128,13 +128,14 @@ library {
         }
 
         androidPlatform { // Testing configuration for Android platform
-            hostTest { // Creates and configures a compilation for tests that run on the JVM
+            hostTest { // Enables users to create `host` tests for the library's Android sources, i.e. tests running on JVM, or unit tests 
                 // KotlinMultiplatformAndroidHostTest members are available here, see more at:
                 // https://developer.android.com/reference/tools/gradle-api/9.5/com/android/build/api/dsl/KotlinMultiplatformAndroidHostTest
                 targetSdk = release(36) // API level that the tests are targeting, can be also specified by `preview(<code-name>)` SDK version
             }
 
-            deviceTest { // Creates and configures a compilation for instrumentation tests that run on an Android device
+            deviceTest { // Enables users to create `device` tests for the library's Android sources, i.e. tests running on the deployment Android device, or instrumented tests
+                // By default, the provided tests are instrumented using the `androidx.test.runner.AndroidJUnitRunner` instrumentation runner (i.e. the device test source set implicitly depends on `androidx.test:runner:+`)
                 // KotlinMultiplatformAndroidDeviceTest members are available here, see more at:
                 // https://developer.android.com/reference/tools/gradle-api/9.5/com/android/build/api/dsl/KotlinMultiplatformAndroidDeviceTest
                 handleProfiling = true // Whether or not the instrumentation runner should automatically decide when to start/stop profiling, default value is `false` (profiling runs all the time)
@@ -167,7 +168,7 @@ library {
                 }
 
                 deviceTest { // Device testing dependencies
-                    implementation("androidx.test:runner:1.7.0")
+                    implementation("androidx.test:rules:1.7.0")
                 }
             }
         }
