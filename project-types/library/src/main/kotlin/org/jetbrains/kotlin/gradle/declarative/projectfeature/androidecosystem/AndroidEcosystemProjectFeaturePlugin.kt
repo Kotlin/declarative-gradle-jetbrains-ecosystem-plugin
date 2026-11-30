@@ -173,6 +173,7 @@ public class AndroidEcosystemProjectFeaturePlugin : Plugin<Project>, ProjectFeat
                             addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.hostTest.runtimeOnly)
                         }
                         sourceSets.findByName("androidDeviceTest")?.let { sourceSet ->
+                            project.dependencies.add(sourceSet.implementationConfigurationName, "androidx.test:runner:+")
                             addDependencies(sourceSet.implementationConfigurationName, definition.deviceTest.implementation)
                             addDependencies(sourceSet.compileOnlyConfigurationName, definition.deviceTest.compileOnly)
                             addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.deviceTest.runtimeOnly)
