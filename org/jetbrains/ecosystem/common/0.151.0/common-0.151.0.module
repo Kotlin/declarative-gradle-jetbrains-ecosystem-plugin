@@ -1,0 +1,103 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.jetbrains.ecosystem",
+    "module": "common",
+    "version": "0.151.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-gradle-plugin",
+          "version": {
+            "requires": "2.4.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "common-0.151.0.jar",
+          "url": "common-0.151.0.jar",
+          "size": 103908,
+          "sha512": "c0253f57efcc01573383377b685009273182947215889c8caa5ec64cf55f2f5921b7be6032ac3c49109b101cc63ecbe9486a01551d85e688b5e37a88c86b8bc1",
+          "sha256": "eecc5a00deeebf56c7f252dd6a37d0a613106726a93518ad45dafc7ab5d43d8f",
+          "sha1": "f25a2572632c5648b090f76e6a29606b4de861b2",
+          "md5": "234c7a316181c6f9286cee9260eac7bc"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-serialization",
+          "version": {
+            "requires": "2.4.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-gradle-plugin",
+          "version": {
+            "requires": "2.4.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "common-0.151.0.jar",
+          "url": "common-0.151.0.jar",
+          "size": 103908,
+          "sha512": "c0253f57efcc01573383377b685009273182947215889c8caa5ec64cf55f2f5921b7be6032ac3c49109b101cc63ecbe9486a01551d85e688b5e37a88c86b8bc1",
+          "sha256": "eecc5a00deeebf56c7f252dd6a37d0a613106726a93518ad45dafc7ab5d43d8f",
+          "sha1": "f25a2572632c5648b090f76e6a29606b4de861b2",
+          "md5": "234c7a316181c6f9286cee9260eac7bc"
+        }
+      ]
+    }
+  ]
+}

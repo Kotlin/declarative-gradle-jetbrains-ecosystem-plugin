@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.jetbrains.ecosystem",
+    "module": "jvm-application",
+    "version": "0.151.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "common",
+          "version": {
+            "requires": "0.151.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "jvm-application-0.151.0.jar",
+          "url": "jvm-application-0.151.0.jar",
+          "size": 66388,
+          "sha512": "05a38d60a934aba3c70b5a239576671e68d26e3d5da113a4fff5e0d68f63d35d4721f61c8b03beca71d35544b053ed00bb4a5cfa135fa378320d79e515850149",
+          "sha256": "25d94a16e3a1bfc9e4eb4a1ed0ba5593b11878e23d4809b6f3861e1fb6bf28e8",
+          "sha1": "6bcd155834894f24ba2ef7d8b1ed167b239dceb2",
+          "md5": "3c345202ce16883df6fe1b9c3a8b1a15"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "common",
+          "version": {
+            "requires": "0.151.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "jvm-application-0.151.0.jar",
+          "url": "jvm-application-0.151.0.jar",
+          "size": 66388,
+          "sha512": "05a38d60a934aba3c70b5a239576671e68d26e3d5da113a4fff5e0d68f63d35d4721f61c8b03beca71d35544b053ed00bb4a5cfa135fa378320d79e515850149",
+          "sha256": "25d94a16e3a1bfc9e4eb4a1ed0ba5593b11878e23d4809b6f3861e1fb6bf28e8",
+          "sha1": "6bcd155834894f24ba2ef7d8b1ed167b239dceb2",
+          "md5": "3c345202ce16883df6fe1b9c3a8b1a15"
+        }
+      ]
+    }
+  ]
+}
