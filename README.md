@@ -21,23 +21,23 @@ While developing this plugin, we've significantly changed the mental model behin
 
 ## Setup
 
-### Switch to Gradle version `9.8.0`
+### Switch to Gradle version `9.9.3`
 
 > [!IMPORTANT]
-> Declarative Gradle currently needs Gradle version `9.8.0`.
+> Declarative Gradle currently needs Gradle version `9.9.3`.
 
 You can change the Gradle version in the Gradle Wrapper from the command line or by updating the `distributionUrl` property.
 
 For the command line, use the following:
 
 ```
-./gradlew wrapper --gradle-version 9.8.0
+./gradlew wrapper --gradle-version 9.9.3
 ```
 
 For the property, in the `gradle/wrapper/gradle-wrapper.properties` file, update the `distributionUrl` property as follows:
 
 ```
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
 ```
 
 ### Update your settings file
