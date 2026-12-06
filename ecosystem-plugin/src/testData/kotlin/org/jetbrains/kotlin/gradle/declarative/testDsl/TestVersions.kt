@@ -9,12 +9,12 @@ interface TestVersions {
     }
 
     object Kotlin {
-        const val CURRENT = "2.4.20"
+        const val CURRENT = "2.5.0"
     }
 
     object Dependencies {
-        const val COROUTINES = "1.10.2"
-        const val DATETIME = "0.7.1"
+        const val COROUTINES = "1.11.0"
+        const val DATETIME = "0.8.0"
     }
 
     object Android {

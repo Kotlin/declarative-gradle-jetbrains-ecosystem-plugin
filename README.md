@@ -113,8 +113,8 @@ To avoid conflicts, remove any version references from Kotlin plugins:
 a. In `build.gradle(.kts)` files:
 
 ❌ **Don't do this:**
-`kotlin("jvm").version("2.4.20")`
-`id("org.jetbrains.kotlin.multiplatform").version("2.4.20")`
+`kotlin("jvm").version("2.5.0")`
+`id("org.jetbrains.kotlin.multiplatform").version("2.5.0")`
 
 ✅ **Do this:**
 `kotlin("jvm")`
@@ -123,7 +123,7 @@ a. In `build.gradle(.kts)` files:
 b. In the `libs.versions.toml` file:
 
 ❌ **Don't do this:**
-`kotlinPluginSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "2.3.20" }`
+`kotlinPluginSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "2.5.0" }`
 
 ✅ **Do this:**
 `kotlinPluginSerialization = { id = "org.jetbrains.kotlin.plugin.serialization" }`
