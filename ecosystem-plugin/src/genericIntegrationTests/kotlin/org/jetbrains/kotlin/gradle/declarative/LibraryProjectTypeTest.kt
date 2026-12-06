@@ -385,7 +385,7 @@ class LibraryProjectTypeTest : BaseTest() {
                 |    
                 |    kotlin {
                 |        compilerOptions {
-                |            languageVersion = KOTLIN_2_2
+                |            languageVersion = KOTLIN_2_5
                 |            allWarningsAsErrors = true
                 |        }
                 |    }
@@ -393,7 +393,7 @@ class LibraryProjectTypeTest : BaseTest() {
                 |    jvmPlatform {
                 |        kotlin {
                 |            compilerOptions {
-                |                languageVersion = KOTLIN_2_3
+                |                languageVersion = KOTLIN_2_5
                 |                jvmDefault = ENABLE
                 |            }
                 |        }
@@ -402,7 +402,7 @@ class LibraryProjectTypeTest : BaseTest() {
                 |    webPlatform {
                 |        kotlin {
                 |            compilerOptions {
-                |               languageVersion = KOTLIN_2_3
+                |               languageVersion = KOTLIN_2_5
                 |            }
                 |        }
                 |    }
@@ -426,7 +426,7 @@ class LibraryProjectTypeTest : BaseTest() {
 
                 assertCompilerArgument(
                     ":compileKotlinJvm",
-                    "-language-version 2.3",
+                    "-language-version 2.5",
                     logLevel = LogLevel.INFO,
                 )
                 assertCompilerArgument(
@@ -441,12 +441,12 @@ class LibraryProjectTypeTest : BaseTest() {
                 )
                 assertCompilerArgument(
                     ":compileKotlinJs",
-                    "-language-version 2.3",
+                    "-language-version 2.5",
                     logLevel = LogLevel.INFO,
                 )
                 assertCompilerArgument(
                     ":compileKotlinWasmJs",
-                    "-language-version 2.3",
+                    "-language-version 2.5",
                     logLevel = LogLevel.INFO,
                 )
             }
