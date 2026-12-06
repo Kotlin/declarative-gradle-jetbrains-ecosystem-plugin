@@ -6,6 +6,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.dsl.DependencyCollector
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.plugins.PluginManager
+import org.gradle.api.problems.Problems
 import org.gradle.features.annotations.BindsProjectType
 import org.gradle.features.binding.ProjectFeatureApplicationContext
 import org.gradle.features.binding.ProjectTypeApplyAction
@@ -15,10 +16,13 @@ import org.gradle.features.dsl.bindProjectType
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.ios.IosSubplatform
 import org.jetbrains.kotlin.gradle.declarative.common.sync.syncKotlinNativeCompilerOptionsAsConvention
 import org.jetbrains.kotlin.gradle.declarative.xcode.pascalCase
-import org.jetbrains.kotlin.gradle.declarative.xcode.registerXcodeProjectGenerationTasks
+import org.jetbrains.kotlin.gradle.declarative.xcode.registerXcodeProjectIntegrationTasks
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeCompilerOptionsDefault
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.export.ExportExtension
+import org.jetbrains.kotlin.gradle.plugin.mpp.export.SwiftExportVisibility
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -44,26 +48,26 @@ public class JetBrainsIosApplicationPlugin : Plugin<Project>, ProjectTypeBinding
         @get:Inject
         abstract val pluginManager: PluginManager
 
+        @get:Inject
+        abstract val problems: Problems
+
         override fun apply(
             context: ProjectFeatureApplicationContext,
             definition: IosApplicationProjectType,
             buildModel: IosApplicationBuildModel
-        ) {
-            buildModel.enabledSubplatforms.value(definition.subplatforms.convention(IosSubplatform.entries))
-            buildModel.productName.convention(project.name)
-            buildModel.productBundleIdentifier.value(project.group.toString().ifEmpty { "com.example" })
-            context(buildModel) {
-                definition.applyKotlinMultiplatformPlugin()
-                definition.wireKotlinCompilerOptions()
-                definition.dependencies.wireDependencies()
-                definition.xcodeProject.registerXcodeProjectGenerationTasks(project)
-            }
+        ) = context(buildModel) {
+            definition.applyKotlinMultiplatformPlugin()
+            definition.wireKotlinCompilerOptions()
+            definition.dependencies.wireCommonDependencies()
+            definition.publishing.wirePublishing()
         }
 
         context(buildModel: IosApplicationBuildModel)
         private fun IosApplicationProjectType.applyKotlinMultiplatformPlugin() {
             pluginManager.apply("org.jetbrains.kotlin.multiplatform")
             withKmpPlugin {
+                buildModel.enabledSubplatforms.value(subplatforms.convention(IosSubplatform.entries))
+                buildModel.productName.value(project.name)
                 applyDefaultHierarchyTemplate()
                 buildModel.enabledSubplatforms.get().forEach {
                     when (it) {
@@ -90,23 +94,59 @@ public class JetBrainsIosApplicationPlugin : Plugin<Project>, ProjectTypeBinding
             }
         }
 
-        context(buildModel: IosApplicationBuildModel)
-        private fun IosApplicationDependenciesExtension.wireDependencies() = withKmpPlugin {
-            // Wire dependencies to the main Gradle module
+        private fun IosApplicationDependenciesExtension.wireCommonDependencies() = withKmpPlugin {
             val iosMainSourceSet = sourceSets.getByName("iosMain")
             addDependencies(iosMainSourceSet.apiConfigurationName, api)
-            addDependencies(iosMainSourceSet.apiConfigurationName, exportApi)
             addDependencies(iosMainSourceSet.implementationConfigurationName, implementation)
+        }
 
-            // Wire export dependencies to subplatform frameworks
-            val enabledSubplatforms = buildModel.enabledSubplatforms.get()
-            enabledSubplatforms.forEach { subplatform ->
-                val target = targets.getByName(subplatform.name) as KotlinNativeTarget
-                target.binaries.framework {
-                    // Base name needs to be in a case that is referenceable in Swift sources
-                    baseName = buildModel.productName.get().pascalCase
-                    isStatic = true
-                    addDependencies(exportConfigurationName, exportApi)
+        context(buildModel: IosApplicationBuildModel)
+        private fun IosApplicationPublishingExtension.wirePublishing() {
+            project.group = group.getOrElse(
+                project.path.replace(":", ".")
+                    .takeIf { !it.startsWith(".") }
+                    ?: project.group.toString()
+            )
+            buildModel.productBundleIdentifier.value(project.group.toString())
+
+            project.version = version.getOrElse(Project.DEFAULT_VERSION)
+            buildModel.marketingVersion.value(project.version.toString())
+
+            xcodeIntegration.setupExportForXcode()
+            xcodeIntegration.registerXcodeProjectIntegrationTasks(project)
+        }
+
+        @OptIn(ExperimentalSwiftExportDsl::class)
+        context(buildModel: IosApplicationBuildModel)
+        private fun XcodeProjectIntegrationExtension.setupExportForXcode() = withKmpPlugin {
+            buildModel.usesObjectiveCInterop.value(withObjectiveCInterop)
+            val [apiConfigurationName, implementationConfigurationName] = sourceSets.getByName("iosMain").let {
+                it.apiConfigurationName to it.implementationConfigurationName
+            }
+            when (buildModel.usesObjectiveCInterop.getOrElse(false)) {
+                true -> {
+                    val apiDependencies = project.configurations.getByName(apiConfigurationName).dependencies
+                    val enabledSubplatforms = buildModel.enabledSubplatforms.get()
+                    enabledSubplatforms.forEach { subplatform ->
+                        val target = targets.getByName(subplatform.name) as KotlinNativeTarget
+                        target.binaries.framework {
+                            // Base name needs to be in a case that is referenceable in Swift sources
+                            baseName = project.name.pascalCase
+                            isStatic = true
+                            project.configurations.getByName(exportConfigurationName).dependencies += apiDependencies
+                        }
+                    }
+                }
+                false -> extensions.getByType(ExportExtension::class.java).swift {
+                    moduleName.value(buildModel.productName.map(String::pascalCase))
+                    rootPackage.value(buildModel.productBundleIdentifier)
+                    xcodeIntegration {
+                        val implementationDependencies = this@IosApplicationProjectTypeApplyAction.project.configurations
+                            .getByName(implementationConfigurationName).dependencies
+                        implementationDependencies.forEach { dependency ->
+                            configure(dependency, SwiftExportVisibility.HIDDEN)
+                        }
+                    }
                 }
             }
         }

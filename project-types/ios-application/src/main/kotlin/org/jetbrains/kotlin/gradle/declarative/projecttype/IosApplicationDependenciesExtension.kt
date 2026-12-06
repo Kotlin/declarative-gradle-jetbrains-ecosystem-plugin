@@ -11,6 +11,4 @@ public interface IosApplicationDependenciesExtension : Definition<BuildModel.Non
     public val api: DependencyCollector
 
     public val implementation: DependencyCollector
-
-    public val exportApi: DependencyCollector
 }

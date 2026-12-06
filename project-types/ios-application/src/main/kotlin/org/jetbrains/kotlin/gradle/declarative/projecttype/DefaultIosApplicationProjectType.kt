@@ -6,6 +6,6 @@ import javax.inject.Inject
 internal abstract class DefaultIosApplicationProjectType
 @Inject constructor(objectFactory: ObjectFactory) : IosApplicationProjectType {
 
-    override val xcodeProject: XcodeProjectGenerationExtension =
-        objectFactory.newInstance(DefaultXcodeProjectGenerationExtension::class.java)
+    override val publishing: IosApplicationPublishingExtension =
+        objectFactory.newInstance(DefaultIosApplicationPublishingExtension::class.java)
 }

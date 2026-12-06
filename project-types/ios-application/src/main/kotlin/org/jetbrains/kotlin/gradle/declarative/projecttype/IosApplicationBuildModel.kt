@@ -13,4 +13,8 @@ public interface IosApplicationBuildModel : BuildModel {
     public val productName: Property<String>
 
     public val productBundleIdentifier: Property<String>
+
+    public val marketingVersion: Property<String>
+
+    public val usesObjectiveCInterop: Property<Boolean>
 }

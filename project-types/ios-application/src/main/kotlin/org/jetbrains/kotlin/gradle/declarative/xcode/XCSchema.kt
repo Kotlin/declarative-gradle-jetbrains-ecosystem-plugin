@@ -128,7 +128,7 @@ internal object XCSchema {
             "@executable_path/Frameworks",
             "@loader_path/Frameworks",
         )
-        put("MARKETING_VERSION", "1.0")
+        put("MARKETING_VERSION", buildModel.marketingVersion.get())
         put("PRODUCT_BUNDLE_IDENTIFIER", buildModel.productBundleIdentifier.get())
         put("PRODUCT_MODULE_NAME", "app")
         put("PRODUCT_NAME", buildModel.productName.get())

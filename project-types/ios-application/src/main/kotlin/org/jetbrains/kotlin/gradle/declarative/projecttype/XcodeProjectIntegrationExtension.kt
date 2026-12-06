@@ -6,9 +6,11 @@ import org.gradle.features.binding.Definition
 import org.jetbrains.kotlin.name.FqName
 
 @Suppress("UnstableApiUsage")
-public interface XcodeProjectGenerationExtension : Definition<BuildModel.None>, IosApplicationEntryPointModifiers {
+public interface XcodeProjectIntegrationExtension : Definition<BuildModel.None>, IosApplicationEntryPointModifiers {
 
     public val entryPoint: Property<IosApplicationEntryPoint>
+
+    public val withObjectiveCInterop: Property<Boolean>
 }
 
 public sealed interface IosApplicationEntryPoint {

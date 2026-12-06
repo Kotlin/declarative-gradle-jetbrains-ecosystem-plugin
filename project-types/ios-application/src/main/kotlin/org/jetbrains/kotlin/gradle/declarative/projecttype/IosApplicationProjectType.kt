@@ -15,8 +15,8 @@ public interface IosApplicationProjectType : Definition<IosApplicationBuildModel
     public val kotlin: KotlinNativeCompilationExtension
 
     @get:Nested
-    public val xcodeProject: XcodeProjectGenerationExtension
+    public val dependencies: IosApplicationDependenciesExtension
 
     @get:Nested
-    public val dependencies: IosApplicationDependenciesExtension
+    public val publishing: IosApplicationPublishingExtension
 }

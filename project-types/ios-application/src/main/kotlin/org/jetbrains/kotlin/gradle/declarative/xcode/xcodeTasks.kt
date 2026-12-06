@@ -14,15 +14,17 @@ import org.gradle.api.Project
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
+import org.gradle.api.problems.Problems
 import org.gradle.api.provider.Property
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.services.ServiceReference
 import org.gradle.api.tasks.*
+import org.jetbrains.kotlin.gradle.declarative.problems.IosApplicationProblems
 import org.jetbrains.kotlin.gradle.declarative.projecttype.IosApplicationBuildModel
 import org.jetbrains.kotlin.gradle.declarative.projecttype.IosApplicationEntryPoint
 import org.jetbrains.kotlin.gradle.declarative.projecttype.IosApplicationEntryPoint.Companion.qualifiedReference
-import org.jetbrains.kotlin.gradle.declarative.projecttype.XcodeProjectGenerationExtension
+import org.jetbrains.kotlin.gradle.declarative.projecttype.XcodeProjectIntegrationExtension
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.CompileSourcesBuildPhase
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.Configuration
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.FileReference
@@ -40,7 +42,6 @@ import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asFileTypeId
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asFolderMemberId
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asLanguage
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asLocalTargetReference
-import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asNamePath
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asProductsFilePath
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.asProjectFilePath
 import org.jetbrains.kotlin.gradle.declarative.xcode.XCSchema.defaultNativeTargetBuildSettings
@@ -59,8 +60,9 @@ import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.metadata.parsePackageFragment
 import org.jetbrains.kotlin.name.FqName
 import java.io.ByteArrayInputStream
+import javax.inject.Inject
 
-private const val COMPILER_PLUGIN_ID: String ="org.jetbrains.kotlin.gradle.declarative.compiler"
+private const val COMPILER_PLUGIN_ID: String = "org.jetbrains.kotlin.gradle.declarative.compiler"
 
 internal val String.pascalCase: String get() =
     split("-", "_").joinToString("") { it.replaceFirstChar(Char::uppercase) }
@@ -109,20 +111,27 @@ private val emptyXcodeProject: XCSchema.Project get() =
         targets = listOf(
             nativeTarget(
                 name = "app",
-                product = XCSchema.GroupTreeReference.namePath("Products/${buildModel.productName.get()}.app".asNamePath),
+                product = null, // XCSchema.GroupTreeReference.namePath("Products/${buildModel.productName.get()}.app".asNamePath)
                 productTypeId = "application".asAbbreviatedProductTypeId,
                 buildPhases = listOf(
                     ScriptBuildPhase(
                         name = "Build Kotlin",
                         logEnvironmentVariables = true,
                         runOnEveryBuild = true,
-                        script = $$"""
-                            if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then
-                                echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"
-                                exit 0
-                            fi
-                            $GRADLEW_PATH -p $SRCROOT :embedAndSignAppleFrameworkForXcode
-                        """.trimIndent()
+                        script =
+                            //language=sh
+                            $$"""
+                            |if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then
+                            |    echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"
+                            |    exit 0
+                            |fi
+                            |$GRADLEW_PATH -p $SRCROOT $${
+                                when (buildModel.usesObjectiveCInterop.getOrElse(false)) {
+                                    true -> ":embedAndSignAppleFrameworkForXcode"
+                                    false -> ":embedSwiftExportForXcode"
+                                }
+                            }
+                            """.trimMargin()
                     ),
                     CompileSourcesBuildPhase(),
                     FrameworksBuildPhase(),
@@ -150,7 +159,11 @@ internal abstract class IosApplicationEntryPointService : BuildService<BuildServ
     lateinit var entryPoint: CollectedEntryPoint
 }
 
+@Suppress("UnstableApiUsage")
 internal abstract class FindIosApplicationEntryPointTask : DefaultTask() {
+
+    @get:Inject
+    abstract val problems: Problems
 
     @get:ServiceReference("iosApplicationEntryPoint")
     abstract val entryPointService: Property<IosApplicationEntryPointService>
@@ -178,7 +191,13 @@ internal abstract class FindIosApplicationEntryPointTask : DefaultTask() {
         val entryPointService = entryPointService.get()
         val entryPoints = compiledKlibs.collectIosApplicationEntryPointsFromKlibs()
         entryPointService.entryPoint = entryPoints.mostRelevantEntryPoint(referencedEntryPoint.orNull?.qualifiedReference)
-            ?: throw GradleException("Unable to read collected entry point!") // TODO: turn this into a diagnostic
+            ?: throw problems.reporter.throwing(
+                GradleException("Unable to find an iOS application entry point!"),
+                IosApplicationProblems.NO_ENTRY_POINT_FOUND
+            ) {
+                it.details("An entry point function (annotated with '@IosApplicationEntryPoint') is missing in the project sources and/or dependencies.")
+                    .solution("Declare a public top-level function annotated with `@IosApplicationEntryPoint' in the project, or import a dependency that declares one.")
+            }
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -200,15 +219,19 @@ internal abstract class FindIosApplicationEntryPointTask : DefaultTask() {
                             val applicationName = jsonData["applicationName"]?.jsonPrimitive?.contentOrNull ?: ""
                             val kotlinReference = jsonData["kotlinReference"]?.jsonPrimitive?.contentOrNull ?: return@forEach
                             val swiftReference = jsonData["swiftReference"]?.jsonPrimitive?.contentOrNull ?: return@forEach
-                            val specifiesApplicationName = applicationName == buildModel.get().productName.get()
+                            val specifiesApplicationName = applicationName == buildModel.flatMap(IosApplicationBuildModel::productName).get()
                             if (applicationName.isEmpty() || specifiesApplicationName) {
-                                val entryPoint = CollectedEntryPoint(
+                                this += CollectedEntryPoint(
                                     kotlinReference = FqName(kotlinReference),
-                                    swiftReference = swiftReference,
+                                    swiftReference = when (buildModel.flatMap(IosApplicationBuildModel::usesObjectiveCInterop).getOrElse(false)) {
+                                        true -> swiftReference
+                                        // @ObjCName(swiftName = "...") still renames Swift declarations in Swift export
+                                        // Reference: https://kotlinlang.org/docs/native-swift-export-migration-guide.html#:~:text=@ObjCName(swiftName%20=%20%22...%22)%20still%20renames%20them
+                                        else -> "$packageFqName.${swiftReference.split(".").last()}"
+                                    },
                                     specifiesApplicationName = specifiesApplicationName,
                                     fromExternalDependency = false
                                 )
-                                add(entryPoint)
                             }
                         }
                     }
@@ -241,70 +264,72 @@ internal abstract class GenerateEmptyXcodeProjectTask : DefaultTask() {
 
     @TaskAction
     fun findEntryPoint() {
-        val xcodeProjectDir = xcodeProjectDir.get().asFile
-        val xcodeSrcDir = xcodeSrcDir.get().asFile
-
-        val entryPointService = entryPointService.get()
         val buildModel = buildModel.get()
         val applicationName = buildModel.productName.get()
         val swiftApplicationName = applicationName.pascalCase
 
-        context(buildModel) {
-            xcodeProjectDir.mkdir()
+        val xcodeProjectDir = xcodeProjectDir.get().asFile
+        val xcodeSrcDir = xcodeSrcDir.get().asFile
 
-            val projectFile = xcodeProjectDir.resolve("project.xcproj")
-            projectFile.writeText(emptyXcodeProject.jsonRepresentation().toByteArray().toString(Charsets.UTF_8))
+        val entryPointService = entryPointService.get()
 
-            xcodeSrcDir.mkdir()
+        xcodeProjectDir.mkdir()
 
-            val infoPlistFile = xcodeSrcDir.resolve("Info.plist")
-            infoPlistFile.writeToPlistFile(Info())
-
-            val mainSwiftFile = xcodeSrcDir.resolve("$applicationName.swift")
-            mainSwiftFile.writeText(
-                //language=swift
-                """
-                |import SwiftUI
-                |import UIKit
-                |import $swiftApplicationName
-                |
-                |struct ComposeView: UIViewControllerRepresentable {
-                |    func makeUIViewController(context: Context) -> some UIViewController {
-                |        ${entryPointService.entryPoint.swiftReference}()
-                |    }
-                |    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {}
-                |}
-                |struct ContentView: View {
-                |    var body: some View {
-                |        ComposeView().ignoresSafeArea()
-                |    }
-                |}
-                |
-                |@main
-                |struct $swiftApplicationName: App {
-                |    var body: some Scene {
-                |        WindowGroup {
-                |            ContentView()
-                |        }
-                |    }
-                |}
-                """.trimMargin()
-            )
+        val projectFile = xcodeProjectDir.resolve("project.xcproj")
+        val projectFileData = context(buildModel) {
+            emptyXcodeProject.jsonRepresentation().toByteArray().toString(Charsets.UTF_8)
         }
+        println(projectFileData)
+        projectFile.writeText(projectFileData)
+
+        xcodeSrcDir.mkdir()
+
+        val infoPlistFile = xcodeSrcDir.resolve("Info.plist")
+        infoPlistFile.writeToPlistFile(Info())
+
+        val mainSwiftFile = xcodeSrcDir.resolve("$applicationName.swift")
+        mainSwiftFile.writeText(
+            //language=swift
+            """
+            |import SwiftUI
+            |import UIKit
+            |import $swiftApplicationName
+            |
+            |struct ComposeView: UIViewControllerRepresentable {
+            |    func makeUIViewController(context: Context) -> some UIViewController {
+            |        ${entryPointService.entryPoint.swiftReference}()
+            |    }
+            |    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {}
+            |}
+            |struct ContentView: View {
+            |    var body: some View {
+            |        ComposeView().ignoresSafeArea()
+            |    }
+            |}
+            |
+            |@main
+            |struct $swiftApplicationName: App {
+            |    var body: some Scene {
+            |        WindowGroup {
+            |            ContentView()
+            |        }
+            |    }
+            |}
+            """.trimMargin()
+        )
     }
 }
 
-context(project: Project)
-private fun registerBuildIosApplicationTask() =
-    project.tasks.register("buildIosApplication", Exec::class.java) { task ->
+private fun Project.registerBuildIosApplicationTask() =
+    tasks.register("buildIosApplication", Exec::class.java) { task ->
         task.environment("GRADLEW_PATH", System.getenv("GRADLEW_PATH") ?: task.project.projectDir.absolutePath)
         task.commandLine = listOf("xcodebuild", "build", "CODE_SIGNING_REQUIRED=NO", "CODE_SIGNING_ALLOWED=NO")
     }
 
 context(buildModel: IosApplicationBuildModel)
-internal fun XcodeProjectGenerationExtension.registerXcodeProjectGenerationTasks(project: Project) = context(project) {
+internal fun XcodeProjectIntegrationExtension.registerXcodeProjectIntegrationTasks(project: Project) {
     val xcodeProjectDir = project.layout.dir(project.provider {
-        project.projectDir.resolve("${buildModel.productName.get()}.xcodeproj")
+        project.projectDir.resolve("${project.name}.xcodeproj")
     })
     val xcodeSrcDir = project.layout.dir(project.provider {
         project.projectDir.resolve("src/xcode")
@@ -334,7 +359,7 @@ internal fun XcodeProjectGenerationExtension.registerXcodeProjectGenerationTasks
         task.xcodeSrcDir.value(xcodeSrcDir)
     }
 
-    val buildIosApplication = registerBuildIosApplicationTask()
+    val buildIosApplication = project.registerBuildIosApplicationTask()
     buildIosApplication.dependsOn(generateEmptyXcodeProject)
 
     project.tasks.matching { it.name == "build" }.configureEach { task ->
