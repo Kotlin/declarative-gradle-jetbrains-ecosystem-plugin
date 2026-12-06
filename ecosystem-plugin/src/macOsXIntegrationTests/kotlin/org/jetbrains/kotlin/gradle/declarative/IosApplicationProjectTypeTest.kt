@@ -57,8 +57,9 @@ class IosApplicationProjectTypeTest : BaseTest() {
             }
 
             build("build") {
-                assertTasksExecuted("generateEmptyXcodeProject")
-                assertTasksExecuted("buildIosApp")
+                assertTasksExecuted(":findIosApplicationEntryPoint")
+                assertTasksExecuted(":generateEmptyXcodeProject")
+                assertTasksExecuted(":buildIosApplication")
             }
         }
     }

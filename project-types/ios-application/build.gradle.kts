@@ -3,6 +3,7 @@ import org.gradle.util.internal.MavenUtil
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     id("common-publishing")
 }
 
@@ -17,11 +18,22 @@ dependencies {
     api(project(":common"))
 
     implementation(libs.swiftkit.core)
+
     implementation(libs.kotlin.compiler)
+
     implementation(libs.jetbrains.compose)
     implementation(libs.compose.compiler)
-    compileOnly(libs.kotlinx.serialization.json)
     compileOnly(libs.jetbrains.compose.runtime)
+
+    implementation(libs.kotlinx.serialization.json)
+
+    testImplementation("org.junit.platform:junit-platform-launcher:+")
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlinx.serialization.core)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 commonPublishing {

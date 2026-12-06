@@ -5,7 +5,9 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCompilation
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinSharedNativeCompilation
+import org.jetbrains.kotlin.konan.target.Family
 
 internal class JetBrainsDeclarativeGradleCompilerSupportPlugin : KotlinCompilerPluginSupportPlugin {
     override fun applyToCompilation(kotlinCompilation: KotlinCompilation<*>): Provider<List<SubpluginOption>> {
@@ -22,5 +24,9 @@ internal class JetBrainsDeclarativeGradleCompilerSupportPlugin : KotlinCompilerP
 
     override fun getPluginArtifact(): SubpluginArtifact = SubpluginArtifact("org.jetbrains.ecosystem", "compiler-plugin", "0.0.1-SNAPSHOT")
 
-    override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
+    override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = when (kotlinCompilation) {
+        is KotlinNativeCompilation -> kotlinCompilation.konanTarget.family == Family.IOS
+        is KotlinSharedNativeCompilation -> kotlinCompilation.konanTargets.all { it.family == Family.IOS }
+        else -> false
+    }
 }

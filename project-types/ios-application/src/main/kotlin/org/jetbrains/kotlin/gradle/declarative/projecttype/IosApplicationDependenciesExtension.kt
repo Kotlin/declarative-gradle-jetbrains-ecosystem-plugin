@@ -1,4 +1,4 @@
-package org.jetbrains.kotlin.gradle.declarative
+package org.jetbrains.kotlin.gradle.declarative.projecttype
 
 import org.gradle.api.artifacts.dsl.Dependencies
 import org.gradle.api.artifacts.dsl.DependencyCollector

@@ -1,11 +1,10 @@
-package org.jetbrains.kotlin.gradle.declarative
+package org.jetbrains.kotlin.gradle.declarative.projecttype
 
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.tasks.Nested
-import org.gradle.features.binding.BuildModel
 import org.gradle.features.binding.Definition
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.IosSubplatform
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.KotlinNativeCompilationExtension
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.compilation.KotlinNativeCompilationExtension
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.ios.IosSubplatform
 
 @Suppress("UnstableApiUsage")
 public interface IosApplicationProjectType : Definition<IosApplicationBuildModel> {

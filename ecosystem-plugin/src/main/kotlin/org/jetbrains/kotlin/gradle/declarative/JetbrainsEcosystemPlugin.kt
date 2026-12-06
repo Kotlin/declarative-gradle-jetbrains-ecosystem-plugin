@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.gradle.declarative.projectfeature.distribution.Distr
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.kotlinserialization.KotlinSerializationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JetBrainsLibraryPlugin
 import org.jetbrains.kotlin.gradle.declarative.projecttype.WebApplicationPlugin
+import org.jetbrains.kotlin.gradle.declarative.projecttype.JetBrainsIosApplicationPlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.resource.ResourceProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.mavenpublish.MavenPublishProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.iosframework.IosFrameworkPublishingProjectFeaturePlugin
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.gradle.declarative.projectfeature.spring.SpringProje
     JetBrainsJvmApplicationPlugin::class,
     WebApplicationPlugin::class,
     JetBrainsLibraryPlugin::class,
+    JetBrainsIosApplicationPlugin::class,
     DistributionProjectFeaturePlugin::class,
     KotlinSerializationProjectFeaturePlugin::class,
     SpringProjectFeaturePlugin::class,
@@ -33,5 +35,9 @@ public class JetbrainsEcosystemPlugin : Plugin<Settings> {
 
     override fun apply(target: Settings) {
         logger.info("JetbrainsEcosystemPlugin applied to settings")
+
+        target.gradle.beforeProject {
+            it.pluginManager.apply(JetBrainsDeclarativeGradleCompilerSupportPlugin::class.java)
+        }
     }
 }

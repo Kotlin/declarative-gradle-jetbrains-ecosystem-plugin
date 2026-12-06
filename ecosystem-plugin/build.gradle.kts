@@ -13,7 +13,6 @@ kotlin {
 
 dependencies {
     api(project(":compiler-plugin"))
-    api(project(":compiler-plugin:annotations"))
     api(project(":project-types:jvm-application"))
     api(project(":project-types:web-application"))
     api(project(":project-types:library"))

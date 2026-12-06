@@ -1,7 +1,7 @@
 package org.jetbrains.kotlin.gradle.declarative.xcode
 
 import com.apple.xcode.project.format.XCSchema
-import org.jetbrains.kotlin.gradle.declarative.IosApplicationBuildModel
+import org.jetbrains.kotlin.gradle.declarative.projecttype.IosApplicationBuildModel
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -38,6 +38,8 @@ internal object XCSchema {
     inline val String.asFileTypeId: XCSchema.FileTypeID get() = XCSchema.FileTypeID.initFileTypeID(this)
 
     inline val String.asFolderMemberId: XCSchema.FolderMemberID get() = XCSchema.FolderMemberID.initValue(this)
+
+    inline val String.asNamePath: XCSchema.NamePath get() = XCSchema.NamePath.init(this)
 
     fun Configuration(
         name: XCSchema.ConfigurationName,
@@ -120,8 +122,7 @@ internal object XCSchema {
         put("CURRENT_PROJECT_VERSION", "1")
         put("DEVELOPMENT_TEAM", "bleh")
         put("ENABLE_PREVIEWS", "YES")
-        // TODO: provide Info.plist file?
-//        put("INFOPLIST_FILE", "src/Info.plist")
+        put("INFOPLIST_FILE", "src/xcode/Info.plist")
         put("LD_RUNPATH_SEARCH_PATHS",
             "$(inherited)",
             "@executable_path/Frameworks",
