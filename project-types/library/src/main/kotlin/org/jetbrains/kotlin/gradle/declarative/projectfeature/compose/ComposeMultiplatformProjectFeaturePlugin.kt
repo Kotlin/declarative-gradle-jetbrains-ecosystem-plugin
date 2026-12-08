@@ -1,6 +1,7 @@
 package org.jetbrains.kotlin.gradle.declarative.projectfeature.compose
 
 import com.android.build.api.dsl.ApplicationDeclarativeDefinition
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.logging.Logger
@@ -17,6 +18,7 @@ import org.gradle.features.dsl.bindProjectFeature
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.android.whenAGPAvailable
 import org.jetbrains.kotlin.gradle.declarative.projecttype.LibraryProjectType
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -66,7 +68,33 @@ public class ComposeMultiplatformProjectFeaturePlugin : Plugin<Project>, Project
         }
     }
 
-    internal abstract class ComposeLibraryApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, LibraryProjectType>()
+    internal abstract class ComposeLibraryApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, LibraryProjectType>() {
+        override fun wireComposeMultiplatform(definition: ComposeDefinition, parentDefinition: LibraryProjectType) =
+            // NOTE: The processing of Android resources must be enabled when Compose resources are present!
+            //
+            // This is an Android limitation; the only way Android applications can consume Compose resources
+            // is if they are packed together with the rest Android assets (if any) provided by the library.
+            //
+            // For applications on other platforms, the resource packaging is facilitated by Compose.
+            withKmpPlugin {
+                android {
+                    androidResources.enable = true
+                }
+            }
+
+        private fun withKmpPlugin(action: KotlinMultiplatformExtension.() -> Unit) {
+            pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+                val kmpExtension = project.extensions.getByType(KotlinMultiplatformExtension::class.java)
+                action(kmpExtension)
+            }
+        }
+
+        private inline fun KotlinMultiplatformExtension.android(crossinline action: KotlinMultiplatformAndroidLibraryTarget.() -> Unit = {}) {
+            pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+                extensions.getByType(KotlinMultiplatformAndroidLibraryTarget::class.java).action()
+            }
+        }
+    }
 
     internal abstract class ComposeAndroidApplicationApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, ApplicationDeclarativeDefinition>() {
 

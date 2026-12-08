@@ -99,35 +99,33 @@ public class AndroidEcosystemProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             definition: LibraryAndroidEcosystemDefinition,
             buildModel: LibraryAndroidBuildModel,
             parentDefinition: LibraryProjectType
-        ) {
-            context(context) {
-                parentDefinition.withAndroidPlatform {
-                    withKmpPlugin {
-                        android {
-                            definition.minSdk.orNull?.let { version ->
-                                minSdk { version.populateSpec() }
-                            }
-                            definition.compileSdk.orNull?.let { version ->
-                                compileSdk { version.populateSpec() }
-                            }
-                            definition.namespace.orNull?.let { namespace = it }
-
-                            val commonCompilerOptions = this@withKmpPlugin.compilerOptions
-                            val androidJvmCompilerOptions = this@android.compilerOptions
-                            val defaultAndroidJvmOptions = objectFactory.newInstance(KotlinJvmCompilerOptionsDefault::class.java)
-
-                            syncKotlinCommonCompilerOptionsAsConvention(
-                                commonCompilerOptions,
-                                defaultAndroidJvmOptions,
-                                commonCompilerOptions
-                            )
-                            syncKotlinJvmCompilerOptionsAsConvention(
-                                definition.kotlin.compilerOptions,
-                                androidJvmCompilerOptions,
-                                defaultAndroidJvmOptions
-                            )
-                            DefaultKotlinJavaToolchain.wireJvmTargetToToolchain(androidJvmCompilerOptions, project)
+        ) = context(context) {
+            parentDefinition.withAndroidPlatform {
+                withKmpPlugin {
+                    android {
+                        definition.minSdk.orNull?.let { version ->
+                            minSdk { version.populateSpec() }
                         }
+                        definition.compileSdk.orNull?.let { version ->
+                            compileSdk { version.populateSpec() }
+                        }
+                        definition.namespace.orNull?.let { namespace = it }
+
+                        val commonCompilerOptions = this@withKmpPlugin.compilerOptions
+                        val androidJvmCompilerOptions = this@android.compilerOptions
+                        val defaultAndroidJvmOptions = objectFactory.newInstance(KotlinJvmCompilerOptionsDefault::class.java)
+
+                        syncKotlinCommonCompilerOptionsAsConvention(
+                            commonCompilerOptions,
+                            defaultAndroidJvmOptions,
+                            commonCompilerOptions
+                        )
+                        syncKotlinJvmCompilerOptionsAsConvention(
+                            definition.kotlin.compilerOptions,
+                            androidJvmCompilerOptions,
+                            defaultAndroidJvmOptions
+                        )
+                        DefaultKotlinJavaToolchain.wireJvmTargetToToolchain(androidJvmCompilerOptions, project)
                     }
                 }
             }
@@ -140,17 +138,15 @@ public class AndroidEcosystemProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             definition: LibraryAndroidPlatformDependencies,
             buildModel: BuildModel.None,
             parentDefinition: LibraryDependenciesExtension
-        ) {
-            context(context) {
-                parentDefinition.withAndroidPlatform {
-                    withKmpPlugin {
-                        val androidMainSourceSet = sourceSets.getByName("androidMain")
-                        addDependencies(androidMainSourceSet.apiConfigurationName, definition.api)
-                        addDependencies(androidMainSourceSet.implementationConfigurationName, definition.implementation)
-                        addDependencies(androidMainSourceSet.compileOnlyConfigurationName, definition.compileOnly)
-                        addDependencies(androidMainSourceSet.runtimeOnlyConfigurationName, definition.runtimeOnly)
-                        addDependencies("androidRuntimeClasspath", definition.runtimeClasspath)
-                    }
+        ) = context(context) {
+            parentDefinition.withAndroidPlatform {
+                withKmpPlugin {
+                    val androidMainSourceSet = sourceSets.getByName("androidMain")
+                    addDependencies(androidMainSourceSet.apiConfigurationName, definition.api)
+                    addDependencies(androidMainSourceSet.implementationConfigurationName, definition.implementation)
+                    addDependencies(androidMainSourceSet.compileOnlyConfigurationName, definition.compileOnly)
+                    addDependencies(androidMainSourceSet.runtimeOnlyConfigurationName, definition.runtimeOnly)
+                    addDependencies("androidRuntimeClasspath", definition.runtimeClasspath)
                 }
             }
         }
@@ -162,22 +158,20 @@ public class AndroidEcosystemProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             definition: LibraryTestingAndroidPlatformDependencies,
             buildModel: BuildModel.None,
             parentDefinition: LibraryTestingDependenciesExtension
-        ) {
-            context(context) {
-                parentDefinition.withAndroidPlatform {
-                    withKmpPlugin {
-                        // Test source sets are configured given the `androidPlatform` containing either the `hostTest` and/or `deviceTest` extensions
-                        sourceSets.findByName("androidHostTest")?.let { sourceSet ->
-                            addDependencies(sourceSet.implementationConfigurationName, definition.hostTest.implementation)
-                            addDependencies(sourceSet.compileOnlyConfigurationName, definition.hostTest.compileOnly)
-                            addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.hostTest.runtimeOnly)
-                        }
-                        sourceSets.findByName("androidDeviceTest")?.let { sourceSet ->
-                            project.dependencies.add(sourceSet.implementationConfigurationName, "androidx.test:runner:+")
-                            addDependencies(sourceSet.implementationConfigurationName, definition.deviceTest.implementation)
-                            addDependencies(sourceSet.compileOnlyConfigurationName, definition.deviceTest.compileOnly)
-                            addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.deviceTest.runtimeOnly)
-                        }
+        ) = context(context) {
+            parentDefinition.withAndroidPlatform {
+                withKmpPlugin {
+                    // Test source sets are configured given the `androidPlatform` containing either the `hostTest` and/or `deviceTest` extensions
+                    sourceSets.findByName("androidHostTest")?.let { sourceSet ->
+                        addDependencies(sourceSet.implementationConfigurationName, definition.hostTest.implementation)
+                        addDependencies(sourceSet.compileOnlyConfigurationName, definition.hostTest.compileOnly)
+                        addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.hostTest.runtimeOnly)
+                    }
+                    sourceSets.findByName("androidDeviceTest")?.let { sourceSet ->
+                        project.dependencies.add(sourceSet.implementationConfigurationName, "androidx.test:runner:+")
+                        addDependencies(sourceSet.implementationConfigurationName, definition.deviceTest.implementation)
+                        addDependencies(sourceSet.compileOnlyConfigurationName, definition.deviceTest.compileOnly)
+                        addDependencies(sourceSet.runtimeOnlyConfigurationName, definition.deviceTest.runtimeOnly)
                     }
                 }
             }
@@ -190,26 +184,24 @@ public class AndroidEcosystemProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             definition: LibraryTestingAndroidEcosystemDefinition,
             buildModel: BuildModel.None,
             parentDefinition: LibraryTestingExtension
-        ) {
-            withKmpPlugin {
-                android {
-                    withHostTest {
-                        definition.hostTest.targetSdk.orNull?.let { version ->
-                            targetSdk { version.populateSpec() }
-                        }
-                        definition.hostTest.returnDefaultValues.orNull?.let { isReturnDefaultValues = it }
-                        definition.hostTest.enableCoverage.orNull?.let { enableCoverage = it }
+        ) = withKmpPlugin {
+            android {
+                withHostTest {
+                    definition.hostTest.targetSdk.orNull?.let { version ->
+                        targetSdk { version.populateSpec() }
                     }
-                    withDeviceTest {
-                        definition.deviceTest.targetSdk.orNull?.let { version ->
-                            targetSdk { version.populateSpec() }
-                        }
-                        definition.deviceTest.applicationId.orNull?.let { applicationId = it }
-                        instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-                        definition.deviceTest.handleProfiling.orNull?.let { handleProfiling = it }
-                        definition.deviceTest.functionalTest.orNull?.let { functionalTest = it }
-                        definition.deviceTest.enableCoverage.orNull?.let { enableCoverage = it }
+                    definition.hostTest.returnDefaultValues.orNull?.let { isReturnDefaultValues = it }
+                    definition.hostTest.enableCoverage.orNull?.let { enableCoverage = it }
+                }
+                withDeviceTest {
+                    definition.deviceTest.targetSdk.orNull?.let { version ->
+                        targetSdk { version.populateSpec() }
                     }
+                    definition.deviceTest.applicationId.orNull?.let { applicationId = it }
+                    instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+                    definition.deviceTest.handleProfiling.orNull?.let { handleProfiling = it }
+                    definition.deviceTest.functionalTest.orNull?.let { functionalTest = it }
+                    definition.deviceTest.enableCoverage.orNull?.let { enableCoverage = it }
                 }
             }
         }
