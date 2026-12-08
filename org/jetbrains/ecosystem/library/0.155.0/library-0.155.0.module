@@ -1,0 +1,96 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.jetbrains.ecosystem",
+    "module": "library",
+    "version": "0.155.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "common",
+          "version": {
+            "requires": "0.155.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "library-0.155.0.jar",
+          "url": "library-0.155.0.jar",
+          "size": 128018,
+          "sha512": "db533f16098a014e8e8f35b8df93bb57f3dbc3e1d8a81e5e68b08f04a31d4fbf88b781e19527053c17506cb4350c75291ee4a1e58303e84a95b70ca127f6c1c4",
+          "sha256": "a482517c50c155a0b13c1a57da1cd496d27b8ce3e9ba4b26adc594c70b74afae",
+          "sha1": "5cf7fd31c9a78a65fba4ed8256dfaa8e5f70c0d0",
+          "md5": "fc6d13fe32647b707282691119e8797c"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "common",
+          "version": {
+            "requires": "0.155.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "library-0.155.0.jar",
+          "url": "library-0.155.0.jar",
+          "size": 128018,
+          "sha512": "db533f16098a014e8e8f35b8df93bb57f3dbc3e1d8a81e5e68b08f04a31d4fbf88b781e19527053c17506cb4350c75291ee4a1e58303e84a95b70ca127f6c1c4",
+          "sha256": "a482517c50c155a0b13c1a57da1cd496d27b8ce3e9ba4b26adc594c70b74afae",
+          "sha1": "5cf7fd31c9a78a65fba4ed8256dfaa8e5f70c0d0",
+          "md5": "fc6d13fe32647b707282691119e8797c"
+        }
+      ]
+    }
+  ]
+}

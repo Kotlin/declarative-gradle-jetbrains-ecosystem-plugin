@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.jetbrains.ecosystem",
+    "module": "spring",
+    "version": "0.155.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "jvm-application",
+          "version": {
+            "requires": "0.155.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "spring-0.155.0.jar",
+          "url": "spring-0.155.0.jar",
+          "size": 17410,
+          "sha512": "2c4b115a87f287ff33a1759a1c999f6f2d274678b3c21693c70f2c3370bc0af44f4bc3de2214540762364724628a8e4ca9fb3c2fbcb612148a469f00acce9f8d",
+          "sha256": "19783ddf2c417208ca770f2c188c6d17b12dcf47a735f0b84386d54c5a82cf93",
+          "sha1": "a242a2925d23bcd21eb0ff923c8256e25ac55ec8",
+          "md5": "f28b7ac61a649961f1c96db7a76b4db3"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.springframework.boot",
+          "module": "spring-boot-gradle-plugin",
+          "version": {
+            "requires": "4.2.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-allopen",
+          "version": {
+            "requires": "2.5.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.ecosystem",
+          "module": "jvm-application",
+          "version": {
+            "requires": "0.155.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "spring-0.155.0.jar",
+          "url": "spring-0.155.0.jar",
+          "size": 17410,
+          "sha512": "2c4b115a87f287ff33a1759a1c999f6f2d274678b3c21693c70f2c3370bc0af44f4bc3de2214540762364724628a8e4ca9fb3c2fbcb612148a469f00acce9f8d",
+          "sha256": "19783ddf2c417208ca770f2c188c6d17b12dcf47a735f0b84386d54c5a82cf93",
+          "sha1": "a242a2925d23bcd21eb0ff923c8256e25ac55ec8",
+          "md5": "f28b7ac61a649961f1c96db7a76b4db3"
+        }
+      ]
+    }
+  ]
+}
