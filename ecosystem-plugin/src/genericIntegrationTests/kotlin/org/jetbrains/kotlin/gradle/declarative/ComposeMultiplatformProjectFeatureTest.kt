@@ -118,4 +118,97 @@ class ComposeMultiplatformProjectFeatureTest : BaseTest() {
             }
         }
     }
+
+    @DisplayName("Pack Compose Multiplatform resources into Android Assets")
+    @GradleTest
+    fun `Pack Compose Multiplatform resources into Android Assets`(gradleVersion: GradleVersion) {
+        project("kmp-project", gradleVersion) {
+            settingsGradleDcl.writeText(
+                //language=declarative
+                """
+                |pluginManagement {
+                |    repositories {
+                |        mavenCentral()
+                |        google()
+                |        gradlePluginPortal()
+                |        maven { url = uri("${System.getProperty("maven.repo.url")}") }
+                |        maven {
+                |            url = uri("https://androidx.dev/studio/builds/${TestVersions.Android.NIGHTLY_BUILD}/artifacts/artifacts/repository")
+                |        }
+                |    }
+                |}
+                |
+                |plugins {
+                |    id("org.jetbrains.ecosystem").version("0.0.1-SNAPSHOT")
+                |    id("com.android.ecosystem").version("${TestVersions.Android.ECOSYSTEM_PLUGIN}")
+                |}
+                |
+                |include(":shared")
+                |include(":androidApp")
+                |
+                |dependencyResolutionManagement {
+                |    repositories {
+                |        mavenCentral()
+                |        google()
+                |        maven {
+                |            url = uri("https://androidx.dev/studio/builds/${TestVersions.Android.NIGHTLY_BUILD}/artifacts/artifacts/repository")
+                |        }
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            subProject("shared").run {
+                buildGradleDcl.writeText(
+                    //language=declarative
+                    """
+                    |library {
+                    |    platforms = listOf(jvm, common, android)
+                    |
+                    |    compose { }
+                    |
+                    |    androidPlatform {
+                    |        compileSdk = release(37)
+                    |        namespace = "com.example"
+                    |    }
+                    |}
+                    """.trimMargin()
+                )
+            }
+
+            subProject("androidApp").run {
+                buildGradleDcl.writeText(
+                    //language=declarative
+                    """
+                    |androidApp {
+                    |    namespace = "org.example.app"
+                    |    compileSdk = 37
+                    |
+                    |    compileOptions {
+                    |        sourceCompatibility = VERSION_21
+                    |        targetCompatibility = VERSION_21
+                    |    }
+                    |
+                    |    dependencies {
+                    |        implementation(project(":shared"))
+                    |    }
+                    |
+                    |    defaultConfig {
+                    |        minSdk = 30
+                    |        versionCode = 1
+                    |        versionName = "0.0.1"
+                    |        applicationId = "org.example.app"
+                    |    }
+                    |}
+                    """.trimMargin()
+                )
+            }
+
+            build("build", "--clean") {
+                assertTasksExecuted(":shared:copyAndroidMainComposeResourcesToAndroidAssets")
+                assertTasksExecuted(":shared:build")
+                assertTasksExecuted(":androidApp:build")
+            }
+        }
+    }
 }
