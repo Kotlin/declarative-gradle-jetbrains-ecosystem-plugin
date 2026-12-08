@@ -2,11 +2,17 @@ package org.jetbrains.kotlin.gradle.declarative.projectfeature.compose
 
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFile
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
+import org.gradle.api.provider.SetProperty
 import org.gradle.features.binding.DeclaredProjectFeatureBindingBuilder
 import org.jetbrains.compose.resources.ResourcesExtension
+import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.utils.propertyFromVar
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -17,6 +23,9 @@ internal abstract class DefaultComposeBuildModel @Inject constructor(project: Pr
 
     override val resourcesConfiguration: ComposeResourcesConfiguration =
         project.objects.newInstance(DefaultComposeResourceConfiguration::class.java)
+
+    override val compilerPluginConfiguration: ComposeCompilerPluginConfiguration =
+        project.objects.newInstance(DefaultComposeCompilerPluginConfiguration::class.java)
 }
 
 internal abstract class DefaultComposeResourceConfiguration
@@ -62,4 +71,33 @@ internal abstract class DefaultComposeResourceConfiguration
 
     override fun additionalResourceDirectoryFor(sourceSetName: String, directory: Provider<Directory>) =
         resourcesExtension.customDirectory(sourceSetName, directory)
+}
+
+internal abstract class DefaultComposeCompilerPluginConfiguration
+@Inject constructor(project: Project) : ComposeCompilerPluginConfiguration {
+
+    private val compilerPluginExtension: ComposeCompilerGradlePluginExtension by lazy {
+        project.extensions.getByType(ComposeCompilerGradlePluginExtension::class.java)
+    }
+
+    override val includeSourceInformation: Property<Boolean>
+        get() = compilerPluginExtension.includeSourceInformation
+
+    override val metricsDestination: DirectoryProperty
+        get() = compilerPluginExtension.metricsDestination
+
+    override val reportsDestination: DirectoryProperty
+        get() = compilerPluginExtension.reportsDestination
+
+    override val stabilityConfigurationFiles: ListProperty<RegularFile>
+        get() = compilerPluginExtension.stabilityConfigurationFiles
+
+    override val includeTraceMarkers: Property<Boolean>
+        get() = compilerPluginExtension.includeTraceMarkers
+
+    override val targetKotlinPlatforms: SetProperty<KotlinPlatformType>
+        get() = compilerPluginExtension.targetKotlinPlatforms
+
+    override val includeComposeMappingFile: Property<Boolean>
+        get() = compilerPluginExtension.includeComposeMappingFile
 }
