@@ -70,12 +70,14 @@ public class ComposeMultiplatformProjectFeaturePlugin : Plugin<Project>, Project
 
     internal abstract class ComposeLibraryApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, LibraryProjectType>() {
         override fun wireComposeMultiplatform(definition: ComposeDefinition, parentDefinition: LibraryProjectType) =
-            // NOTE: The processing of Android resources must be enabled when Compose resources are present!
+            // IMPORTANT: The processing of Android resources must be enabled when Compose resources are present!
             //
-            // This is an Android limitation; the only way Android applications can consume Compose resources
-            // is if they are packed together with the rest Android assets (if any) provided by the library.
+            // This is an Android limitation; the only way Android applications can consume Compose resources, contained
+            // in `composeResources` folder in either `commonMain` or `androidMain` source set, is if they are packaged
+            // together with Android assets in `androidMain`. `androidMain` does not need to have any Android assets
+            // in its `res` folder (nor the folder itself), but the resource processing must be enabled.
             //
-            // For applications on other platforms, the resource packaging is facilitated by Compose.
+            // For applications on other platforms, the resource packaging is done by Compose directly.
             withKmpPlugin {
                 android {
                     androidResources.enable = true
@@ -100,7 +102,7 @@ public class ComposeMultiplatformProjectFeaturePlugin : Plugin<Project>, Project
 
         override fun wireComposeMultiplatform(definition: ComposeDefinition, parentDefinition: ApplicationDeclarativeDefinition) {
             parentDefinition.buildFeatures.compose = true
-            // By default, Compose runtime is not present for Android projects, so we add it manually
+            // By default, Compose runtime is not present for Android-only projects, so we add it manually
             project.dependencies.add("implementation", "androidx.compose.runtime:runtime:+")
         }
     }
