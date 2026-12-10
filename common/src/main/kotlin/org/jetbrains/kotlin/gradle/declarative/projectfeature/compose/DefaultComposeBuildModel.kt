@@ -37,13 +37,13 @@ internal abstract class DefaultComposeResourceConfiguration
 
     override val isResourceClassPublic: Property<Boolean> = project.propertyFromVar(
         displayName = "isResourceClassPublic",
-        getter = resourcesExtension::publicResClass,
+        getter =  { resourcesExtension.publicResClass },
         setter = { resourcesExtension.publicResClass = it }
     )
 
     override val resourceClassPackage: Property<String> = project.propertyFromVar(
         displayName = "resourceClassPackage",
-        getter = resourcesExtension::packageOfResClass,
+        getter = { resourcesExtension.packageOfResClass },
         setter = { resourcesExtension.packageOfResClass = it }
     )
 
@@ -65,7 +65,7 @@ internal abstract class DefaultComposeResourceConfiguration
 
     override val resourceClassGeneration: Property<ResourcesExtension.ResourceClassGeneration> = project.propertyFromVar(
         displayName = "resourceClassGeneration",
-        getter = resourcesExtension::generateResClass,
+        getter =  { resourcesExtension.generateResClass },
         setter = { resourcesExtension.generateResClass = it }
     )
 
