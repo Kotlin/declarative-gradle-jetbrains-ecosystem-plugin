@@ -10,6 +10,7 @@ import org.gradle.api.provider.SetProperty
 import org.gradle.features.binding.BuildModel
 import org.jetbrains.compose.resources.ResourcesExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 
 @Suppress("UnstableApiUsage")
 public interface ComposeBuildModel : BuildModel {
@@ -29,7 +30,7 @@ public interface ComposeResourcesConfiguration {
 
     public val resourceClassGeneration: Property<ResourcesExtension.ResourceClassGeneration>
 
-    public fun additionalResourceDirectoryFor(sourceSetName: String, directory: Provider<Directory>)
+    public fun additionalResourceDirectoryFor(sourceSet: KotlinSourceSet, directory: Provider<Directory>)
 }
 
 public interface ComposeCompilerPluginConfiguration {

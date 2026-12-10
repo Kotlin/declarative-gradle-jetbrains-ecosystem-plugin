@@ -13,6 +13,7 @@ import org.jetbrains.compose.resources.ResourcesExtension
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.utils.propertyFromVar
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -29,7 +30,7 @@ internal abstract class DefaultComposeBuildModel @Inject constructor(project: Pr
 }
 
 internal abstract class DefaultComposeResourceConfiguration
-@Inject constructor(project: Project) : ComposeResourcesConfiguration {
+@Inject constructor(private val project: Project) : ComposeResourcesConfiguration {
 
     private val resourcesExtension: ResourcesExtension by lazy {
         project.extensions.getByType(ResourcesExtension::class.java)
@@ -69,8 +70,12 @@ internal abstract class DefaultComposeResourceConfiguration
         setter = { resourcesExtension.generateResClass = it }
     )
 
-    override fun additionalResourceDirectoryFor(sourceSetName: String, directory: Provider<Directory>) =
-        resourcesExtension.customDirectory(sourceSetName, directory)
+    override fun additionalResourceDirectoryFor(sourceSet: KotlinSourceSet, directory: Provider<Directory>) {
+        require(sourceSet.project == project) {
+            "The $sourceSet must belong to the current project (${project.name}), got ${sourceSet.project.name} project instead!"
+        }
+        resourcesExtension.customDirectory(sourceSet.name, directory)
+    }
 }
 
 internal abstract class DefaultComposeCompilerPluginConfiguration
