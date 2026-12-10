@@ -211,4 +211,40 @@ class ComposeMultiplatformProjectFeatureTest : BaseTest() {
             }
         }
     }
+
+    @DisplayName("Compose Multiplatform plugins are applied to the JVM application project type")
+    @GradleTest
+    fun `Compose Multiplatform plugins are applied to the JVM application project type`(gradleVersion: GradleVersion) {
+        project("base-ecosystem-project", gradleVersion) {
+            buildGradleDcl.writeText(
+                //language=declarative
+                """
+                |jvmApplication {
+                |    mainClass = "org.example.MainKt"
+                |    
+                |    compose { }
+                |}
+                """.trimMargin()
+            )
+
+            build("build") {
+                assertOutputContains(
+                    """
+                    |Configure java-only compose resources
+                    |Configure compose resources generation
+                    |Configure Res object generation for main
+                    |Configure resource accessors generation for main
+                    |Configure resource accessors generation for test
+                    |Configure actual resource collectors generation for main
+                    |Configure main resources for '' target
+                    |Configure test resources for '' target
+                    |Check that new 'org.jetbrains.kotlin.plugin.compose' was applied
+                    |Configure resource accessors generation for dev
+                    |.*
+                    |Configure dev resources for '' target
+                    """.trimMargin().toRegex(RegexOption.MULTILINE)
+                )
+            }
+        }
+    }
 }

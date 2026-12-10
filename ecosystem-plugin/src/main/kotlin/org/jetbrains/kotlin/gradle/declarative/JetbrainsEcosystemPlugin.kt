@@ -6,6 +6,7 @@ import org.gradle.api.logging.Logging
 import org.gradle.features.annotations.RegistersProjectFeatures
 import org.jetbrains.kotlin.gradle.declarative.extensions.ComposeAndroidApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.androidecosystem.AndroidEcosystemProjectFeaturePlugin
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeJvmApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeLibraryProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JetBrainsJvmApplicationPlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.distribution.DistributionProjectFeaturePlugin
@@ -31,6 +32,7 @@ import org.jetbrains.kotlin.gradle.declarative.projectfeature.spring.SpringProje
     AndroidEcosystemProjectFeaturePlugin::class,
     ComposeLibraryProjectFeaturePlugin::class,
     ComposeAndroidApplicationProjectFeaturePlugin::class,
+    ComposeJvmApplicationProjectFeaturePlugin::class,
 )
 public class JetbrainsEcosystemPlugin : Plugin<Settings> {
     private val logger = Logging.getLogger(JetbrainsEcosystemPlugin::class.java)
