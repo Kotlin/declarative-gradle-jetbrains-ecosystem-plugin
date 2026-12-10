@@ -1,4 +1,4 @@
-package org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.utils
+package org.jetbrains.kotlin.gradle.declarative.common.utils
 
 import org.gradle.api.Project
 import org.gradle.api.Transformer
@@ -20,7 +20,7 @@ private abstract class SupplierBackedSource<T : Any> : ValueSource<T, SupplierBa
     }
 }
 
-private fun <T : Any> Project.changing(supplier: () -> T?): Provider<T> {
+public fun <T : Any> Project.changing(supplier: () -> T?): Provider<T> {
     @Suppress("UNCHECKED_CAST")
     val sourceClass = SupplierBackedSource::class as KClass<SupplierBackedSource<T>>
     return providers.of(sourceClass.java) { source ->
@@ -30,7 +30,7 @@ private fun <T : Any> Project.changing(supplier: () -> T?): Provider<T> {
     }
 }
 
-internal inline fun <reified T : Any> Project.propertyFromNullableVar(
+public inline fun <reified T : Any> Project.propertyFromNullableVar(
     displayName: String,
     crossinline getter: () -> T?,
     crossinline setter: (T?) -> Unit
@@ -136,7 +136,7 @@ internal inline fun <reified T : Any> Project.propertyFromNullableVar(
     override fun disallowUnsafeRead() = Unit
 }
 
-internal inline fun <reified T : Any> Project.propertyFromVar(
+public inline fun <reified T : Any> Project.propertyFromVar(
     displayName: String,
     crossinline getter: () -> T,
     crossinline setter: Project.(T) -> Unit
