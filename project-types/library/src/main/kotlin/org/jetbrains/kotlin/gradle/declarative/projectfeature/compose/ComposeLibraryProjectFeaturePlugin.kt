@@ -6,7 +6,6 @@ import org.gradle.api.Project
 import org.gradle.features.annotations.BindsProjectFeature
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
-import org.gradle.features.dsl.bindProjectFeature
 import org.jetbrains.kotlin.gradle.declarative.projecttype.LibraryProjectType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
@@ -16,8 +15,7 @@ public class ComposeLibraryProjectFeaturePlugin : Plugin<Project>, ProjectFeatur
     override fun apply(target: Project): Unit = Unit
 
     override fun bind(builder: ProjectFeatureBindingBuilder) {
-        builder.bindProjectFeature("compose", ComposeLibraryApplyAction::class)
-            .withUnsafeApplyAction()
+        builder.bindComposeProjectFeature<LibraryProjectType, ComposeLibraryApplyAction>()
     }
 
     internal abstract class ComposeLibraryApplyAction : ComposeProjectFeatureApplyAction<ComposeDefinition, LibraryProjectType>() {
