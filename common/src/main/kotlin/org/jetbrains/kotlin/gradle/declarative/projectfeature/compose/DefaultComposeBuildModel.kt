@@ -11,7 +11,7 @@ import org.gradle.api.provider.SetProperty
 import org.gradle.features.binding.DeclaredProjectFeatureBindingBuilder
 import org.jetbrains.compose.resources.ResourcesExtension
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
-import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.utils.propertyFromVar
+import org.jetbrains.kotlin.gradle.declarative.common.utils.propertyFromVar
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import javax.inject.Inject
