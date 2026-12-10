@@ -36,6 +36,8 @@ jvmApplication {
     }
 
     spring { } // Enables Spring framework support by applying "org.springframework.boot" plugin and adding Spring bom to the dependencies
+    
+    compose { } // Enables Compose Multiplatform support by applying Compose Multiplatform plugin and Compose compiler plugin to the project
 
     dependencies { // Application dependencies
         implementation(project(":shared"))
