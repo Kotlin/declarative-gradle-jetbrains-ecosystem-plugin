@@ -94,6 +94,8 @@ library {
         }
     }
 
+    compose { } // Enables Compose Multiplatform plugin and Compose compiler plugin
+
     dependencies { // Library dependencies
         api(project(":shared")) // Common dependency for all platforms
         implementation("org.jetbrains.kotlinx:kotlinx-html:0.12.0") // Common dependency for all platforms
