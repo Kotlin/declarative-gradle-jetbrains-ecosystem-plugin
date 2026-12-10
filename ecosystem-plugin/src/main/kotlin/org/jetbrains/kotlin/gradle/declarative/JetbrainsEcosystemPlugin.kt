@@ -9,6 +9,7 @@ import org.gradle.features.annotations.RegistersProjectFeatures
 import org.jetbrains.kotlin.gradle.declarative.common.utils.assertAndroidEcosystemDeclarativeDslResolutionPossible
 import org.jetbrains.kotlin.gradle.declarative.extensions.ComposeAndroidApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.androidecosystem.AndroidEcosystemProjectFeaturePlugin
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeJvmApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeLibraryProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.distribution.DistributionProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.iosframework.IosFrameworkPublishingProjectFeaturePlugin
@@ -35,6 +36,7 @@ import javax.inject.Inject
     AndroidEcosystemProjectFeaturePlugin::class,
     ComposeLibraryProjectFeaturePlugin::class,
     ComposeAndroidApplicationProjectFeaturePlugin::class,
+    ComposeJvmApplicationProjectFeaturePlugin::class,
 )
 public abstract class JetbrainsEcosystemPlugin : Plugin<Settings> {
 
