@@ -15,4 +15,6 @@ public interface DesktopPackagingBuildModel : BuildModel {
 public interface DesktopPackagingProblems {
 
     public fun reportMissingComposeProjectFeature(): Nothing
+
+    public fun reportUnableToFindMainApplication(): Nothing
 }

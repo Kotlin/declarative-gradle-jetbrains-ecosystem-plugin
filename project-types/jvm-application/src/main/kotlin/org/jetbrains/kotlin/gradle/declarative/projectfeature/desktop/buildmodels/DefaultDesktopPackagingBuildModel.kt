@@ -29,6 +29,9 @@ internal abstract class DefaultDesktopPackagingProblems
     private val missingComposeProjectFeature: ProblemId =
         problemGroup.problemId("missing-compose-project-feature")
 
+    private val unableToFindMainApplication: ProblemId =
+        problemGroup.problemId("unable-to-find-main-application")
+
     override fun reportMissingComposeProjectFeature(): Nothing =
         throw problems.reporter.throwing(
             GradleException("Missing a `compose { ... }` extension in a `jvmApplication` with a `desktop { ... }` packaging extension!"),
@@ -40,5 +43,16 @@ internal abstract class DefaultDesktopPackagingProblems
             it.solution("""
                 Declare the `compose { ... }` extension directly inside the body of `jvmApplication { ... }` to enable Compose Multiplatform support for the project.
             """.trimIndent())
+        }
+
+    override fun reportUnableToFindMainApplication(): Nothing =
+        throw problems.reporter.throwing(
+            GradleException("Unable to find the application corresponding to the `main` compilation!"),
+            unableToFindMainApplication
+        ) {
+            it.details("""
+                Internal error: Unable to find the JVM application belonging to the `main` compilation unit.
+            """.trimIndent())
+            // TODO: add solution description
         }
 }

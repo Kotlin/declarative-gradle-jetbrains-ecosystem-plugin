@@ -75,35 +75,32 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             val applicationBuildModel = context.getBuildModel(parentDefinition)
             buildModel.enabledPlatforms.value(definition.platforms.convention(DesktopPlatform.entries))
 
+            val mainApplication = applicationBuildModel.applications.findByName("main")
+                ?: buildModel.problems.reportUnableToFindMainApplication()
+
             withComposeMultiplatform {
                 withDesktop {
-                    application { desktopApplication ->
-                        desktopApplication.mainClass = applicationBuildModel.applications.findByName("main")?.mainClassName?.orNull
-
-                        desktopApplication.nativeDistributions { distributions ->
-                            distributions.packageVersion = definition.version.orNull?.toString()
-                            distributions.copyright = definition.copyright.orNull
-                            distributions.description = definition.description.orNull
-                            distributions.vendor = definition.vendor.orNull
-                            distributions.licenseFile.value(definition.licence)
-                            definition.additionalRuntimeModules.orNull?.let {
-                                distributions.modules.clear()
-                                distributions.modules.addAll(it)
-                            }
-
-                            val targetFormats = mutableSetOf<TargetFormat>()
-                            buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
-                                when (platform) {
-                                    DesktopPlatform.linux ->
-                                        definition.linuxPlatform.configurePlatform(targetFormats, distributions.linux)
-                                    DesktopPlatform.macos ->
-                                        definition.macosPlatform.configurePlatform(targetFormats, distributions.macOS)
-                                    DesktopPlatform.windows ->
-                                        definition.windowsPlatform.configurePlatform(targetFormats, distributions.windows)
-                                }
-                            }
-                            distributions.targetFormats = targetFormats
+                    application.mainClass = mainApplication.mainClassName.orNull
+                    application.nativeDistributions.let { distributions ->
+                        distributions.packageVersion = definition.version.orNull?.toString()
+                        distributions.copyright = definition.copyright.orNull
+                        distributions.description = definition.description.orNull
+                        distributions.vendor = definition.vendor.orNull
+                        distributions.licenseFile.convention(definition.licence)
+                        definition.additionalRuntimeModules.orNull?.let {
+                            if (it.isEmpty()) return@let
+                            distributions.modules.clear()
+                            distributions.modules.addAll(it)
                         }
+                        val targetFormats = mutableSetOf<TargetFormat>()
+                        buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
+                            when (platform) {
+                                DesktopPlatform.linux -> definition.linuxPlatform.configurePlatform(targetFormats, distributions.linux)
+                                DesktopPlatform.macos -> definition.macosPlatform.configurePlatform(targetFormats, distributions.macOS)
+                                DesktopPlatform.windows -> definition.windowsPlatform.configurePlatform(targetFormats, distributions.windows)
+                            }
+                        }
+                        distributions.targetFormats = targetFormats
                     }
                 }
             }
@@ -123,7 +120,7 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             targetFormats: MutableSet<TargetFormat>,
             settings: LinuxPlatformSettings
         ) = configurePlatform(targetFormats) {
-            settings.iconFile.value(icon)
+            settings.iconFile.convention(icon)
             settings.shortcut = createShortcut.getOrElse(false)
             settings.appCategory = category.orNull
             settings.menuGroup = menuGroup.orNull
@@ -133,26 +130,27 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             targetFormats: MutableSet<TargetFormat>,
             settings: JvmMacOSPlatformSettings
         ) = configurePlatform(targetFormats) {
-            settings.iconFile.value(icon)
+            settings.iconFile.convention(icon)
             settings.bundleID = project.group.toString()
             settings.minimumSystemVersion = minimumMacosVersion.orNull
             settings.appCategory = category.orNull?.rawName
             settings.signing {
-                it.sign.value(signing.enable)
-                it.identity.value(signing.identity)
-                it.keychain.value(signing.keychainPath)
-            }
-            // Compose creates and configures its desktop tasks in afterEvaluate { ... }
-            project.afterEvaluate { project ->
-                distributions.orNull?.forEach {
-                    val formatName = it.format.name.replaceFirstChar(Char::uppercase)
-                    // Configure the default build type task
-                    project.tasks.named<AbstractNotarizationTask>("notarize$formatName").configure { task ->
-                        task.enabled = signing.notarize.getOrElse(false)
-                    }
-                    // Configure the release build type task
-                    project.tasks.named<AbstractNotarizationTask>("notarizeRelease$formatName").configure { task ->
-                        task.enabled = signing.notarize.getOrElse(false)
+                it.sign.convention(signing.enable.orElse(false))
+                it.identity.convention(signing.identity)
+                it.keychain.convention(signing.keychainPath)
+
+                // Enabling macOS notarization must be handled after the tasks have been registered
+                project.afterEvaluate { project ->
+                    distributions.orNull?.forEach { distribution ->
+                        val formatName = distribution.format.name.replaceFirstChar(Char::uppercase)
+                        // Configure the `default` build type task
+                        project.tasks.named<AbstractNotarizationTask>("notarize$formatName").configure { task ->
+                            task.enabled = signing.notarize.getOrElse(false)
+                        }
+                        // Configure the `release` build type task
+                        project.tasks.named<AbstractNotarizationTask>("notarizeRelease$formatName").configure { task ->
+                            task.enabled = signing.notarize.getOrElse(false)
+                        }
                     }
                 }
             }
@@ -162,7 +160,7 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             targetFormats: MutableSet<TargetFormat>,
             settings: WindowsPlatformSettings
         ) = configurePlatform(targetFormats) {
-            settings.iconFile.value(icon)
+            settings.iconFile.convention(icon)
             settings.shortcut = createShortcut.getOrElse(false)
             settings.console = runWithConsole.getOrElse(false)
             settings.dirChooser = chooseInstallDirectory.getOrElse(false)
