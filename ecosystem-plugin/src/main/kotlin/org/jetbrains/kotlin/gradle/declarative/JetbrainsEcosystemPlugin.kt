@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.gradle.declarative.extensions.ComposeAndroidApplicat
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.androidecosystem.AndroidEcosystemProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeJvmApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeLibraryProjectFeaturePlugin
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.DesktopPackagingProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JetBrainsJvmApplicationPlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.distribution.DistributionProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.kotlinserialization.KotlinSerializationProjectFeaturePlugin
@@ -33,6 +34,7 @@ import org.jetbrains.kotlin.gradle.declarative.projectfeature.spring.SpringProje
     ComposeLibraryProjectFeaturePlugin::class,
     ComposeAndroidApplicationProjectFeaturePlugin::class,
     ComposeJvmApplicationProjectFeaturePlugin::class,
+    DesktopPackagingProjectFeaturePlugin::class,
 )
 public class JetbrainsEcosystemPlugin : Plugin<Settings> {
     private val logger = Logging.getLogger(JetbrainsEcosystemPlugin::class.java)

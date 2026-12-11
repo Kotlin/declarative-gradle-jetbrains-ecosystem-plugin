@@ -1,0 +1,168 @@
+package org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop
+
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.logging.Logger
+import org.gradle.api.logging.Logging
+import org.gradle.api.plugins.PluginManager
+import org.gradle.api.problems.Problems
+import org.gradle.features.annotations.BindsProjectFeature
+import org.gradle.features.binding.ProjectFeatureApplicationContext
+import org.gradle.features.binding.ProjectFeatureApplyAction
+import org.gradle.features.binding.ProjectFeatureBinding
+import org.gradle.features.binding.ProjectFeatureBindingBuilder
+import org.gradle.features.dsl.bindProjectFeature
+import org.jetbrains.compose.ComposeExtension
+import org.jetbrains.compose.desktop.DesktopExtension
+import org.jetbrains.compose.desktop.application.dsl.JvmMacOSPlatformSettings
+import org.jetbrains.compose.desktop.application.dsl.LinuxPlatformSettings
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.dsl.WindowsPlatformSettings
+import org.jetbrains.compose.desktop.application.tasks.AbstractNotarizationTask
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.buildmodels.DesktopPackagingBuildModel
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.DesktopPackaging
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.DesktopPlatform
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.LinuxPackagingExtension
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.MacosPackagingExtension
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.PlatformPackagingExtension
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.WindowsPackagingExtension
+import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationPackagingExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
+import javax.inject.Inject
+
+@Suppress("UnstableApiUsage")
+@BindsProjectFeature(DesktopPackagingProjectFeaturePlugin::class)
+public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeatureBinding {
+    override fun apply(target: Project): Unit = Unit
+
+    override fun bind(builder: ProjectFeatureBindingBuilder) {
+        builder.bindProjectFeature("desktop", DesktopPackagingApplyAction::class)
+            .withBuildModelImplementationType(DefaultDesktopPackagingBuildModel::class.java)
+            .withUnsafeDefinition()
+            .withUnsafeApplyAction()
+    }
+
+    internal abstract class DesktopPackagingApplyAction : ProjectFeatureApplyAction<DesktopPackaging, DesktopPackagingBuildModel, JvmApplicationPackagingExtension> {
+
+        @get:Inject
+        abstract val project: Project
+
+        @get:Inject
+        abstract val pluginManager: PluginManager
+
+        @get:Inject
+        abstract val problems: Problems
+
+        private val logger: Logger = Logging.getLogger(DesktopPackagingProjectFeaturePlugin::class.java)
+
+        override fun apply(
+            context: ProjectFeatureApplicationContext,
+            definition: DesktopPackaging,
+            buildModel: DesktopPackagingBuildModel,
+            parentDefinition: JvmApplicationPackagingExtension
+        ) = withJvm {
+            logger.info("Applying Compose desktop distribution project feature to the project.")
+
+            if (!pluginManager.hasPlugin("org.jetbrains.kotlin.compose") || !pluginManager.hasPlugin("org.jetbrains.kotlin.plugin.compose")) {
+                buildModel.problems.reportMissingComposeProjectFeature()
+            }
+
+            val applicationBuildModel = context.getBuildModel(parentDefinition)
+            buildModel.enabledPlatforms.value(definition.platforms)
+
+            withComposeMultiplatform {
+                withDesktop {
+                    application { desktopApplication ->
+                        desktopApplication.mainClass = applicationBuildModel.applications.findByName("main")?.mainClassName?.orNull
+                        desktopApplication.from(target)
+
+                        desktopApplication.nativeDistributions { distributions ->
+                            distributions.packageVersion = definition.version.orNull?.run {
+                                "$majorVersion.${minorVersion ?: 0}.${patch ?: 0}"
+                            }
+                            distributions.copyright = definition.copyright.orNull
+                            distributions.description = definition.description.orNull
+                            distributions.vendor = definition.vendor.orNull
+                            distributions.licenseFile.value(definition.licence)
+                            definition.additionalRuntimeModules.orNull?.let {
+                                distributions.modules.clear()
+                                distributions.modules.addAll(it)
+                            }
+
+                            val targetFormats = mutableSetOf<TargetFormat>()
+                            buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
+                                when (platform) {
+                                    DesktopPlatform.linux ->
+                                        definition.linuxPlatform.configurePlatform(targetFormats, distributions.linux)
+                                    DesktopPlatform.macos ->
+                                        definition.macosPlatform.configurePlatform(targetFormats, distributions.macOS)
+                                    DesktopPlatform.windows ->
+                                        definition.windowsPlatform.configurePlatform(targetFormats, distributions.windows)
+                                }
+                            }
+                            distributions.targetFormats = targetFormats
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun <T : PlatformPackagingExtension<*, *>> T.configurePlatform(targetFormats: MutableSet<TargetFormat>, action: T.() -> Unit) {
+            distributions.getOrElse(emptyList()).ifEmpty { return }.forEach { targetFormats += it.format }
+            action()
+        }
+
+        private fun LinuxPackagingExtension.configurePlatform(
+            targetFormats: MutableSet<TargetFormat>,
+            settings: LinuxPlatformSettings
+        ) = configurePlatform(targetFormats) {
+            settings.iconFile.value(icon)
+            settings.shortcut = createShortcut.getOrElse(false)
+            settings.appCategory = category.orNull
+            settings.menuGroup = menuGroup.orNull
+        }
+
+        private fun MacosPackagingExtension.configurePlatform(
+            targetFormats: MutableSet<TargetFormat>,
+            settings: JvmMacOSPlatformSettings
+        ) = configurePlatform(targetFormats) {
+            settings.iconFile.value(icon)
+            settings.bundleID = project.group.toString()
+            settings.minimumSystemVersion = minimumMacosVersion.orNull
+            settings.appCategory = category.orNull?.rawName
+            settings.signing {
+                it.sign.value(signing.enable)
+                it.identity.value(signing.identity)
+                it.keychain.value(signing.keychainPath)
+            }
+            project.tasks.containerWithType(AbstractNotarizationTask::class.java).configureEach { task ->
+                task.enabled = signing.notarize.getOrElse(false)
+            }
+        }
+
+        private fun WindowsPackagingExtension.configurePlatform(
+            targetFormats: MutableSet<TargetFormat>,
+            settings: WindowsPlatformSettings
+        ) = configurePlatform(targetFormats) {
+            settings.iconFile.value(icon)
+            settings.shortcut = createShortcut.getOrElse(false)
+            settings.console = runWithConsole.getOrElse(false)
+            settings.dirChooser = chooseInstallDirectory.getOrElse(false)
+            settings.perUserInstall = localUserInstallation.getOrElse(false)
+        }
+
+
+        private inline fun withJvm(crossinline action: KotlinJvmExtension.() -> Unit) =
+            pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+                project.extensions.getByType(KotlinJvmExtension::class.java).action()
+            }
+
+        private inline fun withComposeMultiplatform(crossinline action: ComposeExtension.() -> Unit) =
+            pluginManager.withPlugin("org.jetbrains.compose") {
+                project.extensions.getByType(ComposeExtension::class.java).action()
+            }
+
+        private inline fun ComposeExtension.withDesktop(crossinline action: DesktopExtension.() -> Unit) =
+            extensions.getByType(DesktopExtension::class.java).action()
+    }
+}
