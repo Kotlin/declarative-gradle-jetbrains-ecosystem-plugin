@@ -12,6 +12,7 @@ import org.gradle.features.binding.ProjectFeatureApplyAction
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.CommonPackagingExtension
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.PackagingExtension
 import javax.inject.Inject
 
@@ -34,7 +35,7 @@ public class DistributionProjectFeaturePlugin : Plugin<Project> {
         }
     }
 
-    internal abstract class DistributionProjectFeatureApplyAction : ProjectFeatureApplyAction<DistributionDefinition, DistributionBuildModel, PackagingExtension> {
+    internal abstract class DistributionProjectFeatureApplyAction : ProjectFeatureApplyAction<DistributionDefinition, DistributionBuildModel, CommonPackagingExtension> {
 
         @get:Inject
         abstract val pluginManager: PluginManager
@@ -48,7 +49,7 @@ public class DistributionProjectFeaturePlugin : Plugin<Project> {
             context: ProjectFeatureApplicationContext,
             definition: DistributionDefinition,
             buildModel: DistributionBuildModel,
-            parentDefinition: PackagingExtension
+            parentDefinition: CommonPackagingExtension
         ) {
             logger.info("Applying distribution project feature")
 
