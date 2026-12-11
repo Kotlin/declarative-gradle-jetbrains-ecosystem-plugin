@@ -11,6 +11,8 @@ import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.plugins.ApplicationPlugin
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.problems.ProblemGroup
+import org.gradle.api.problems.Problems
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
@@ -35,6 +37,8 @@ import javax.inject.Inject
 public interface JvmApplicationBuildModel : BuildModel {
     public val compilationUnits: NamedDomainObjectContainer<JvmCompilationUnit>
     public val applications: NamedDomainObjectContainer<JvmApplication>
+
+    public val problemGroup: ProblemGroup
 }
 
 public interface JvmApplication : Named {
@@ -103,8 +107,10 @@ internal abstract class DefaultJvmApplication @Inject constructor(
         }"
 }
 
+@Suppress("UnstableApiUsage")
 internal abstract class DefaultJvmApplicationBuildModel @Inject constructor(
     private val objectFactory: ObjectFactory,
+    problems: Problems,
 ) : JvmApplicationBuildModel {
     override val compilationUnits: NamedDomainObjectContainer<JvmCompilationUnit> =
         objectFactory.domainObjectContainer(JvmCompilationUnit::class.java) { name ->
@@ -118,6 +124,8 @@ internal abstract class DefaultJvmApplicationBuildModel @Inject constructor(
                 ?: throw IllegalStateException("Could not find compilation unit '$name' to create application")
             objectFactory.newInstance(DefaultJvmApplication::class.java, jvmCompilationUnit)
         }
+
+    override val problemGroup: ProblemGroup = problems.groups.others.group("org.jetbrains.kotlin.gradle.declarative.jvmapplication")
 
     abstract class DefaultJvmCompilationUnit @Inject constructor(
         private val entityName: String,

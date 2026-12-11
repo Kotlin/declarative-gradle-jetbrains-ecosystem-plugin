@@ -12,6 +12,7 @@ kotlin {
 dependencies {
     api(gradleApi())
     api(project(":common"))
+    implementation(libs.jetbrains.compose)
 }
 
 commonPublishing {
