@@ -49,6 +49,7 @@ public abstract class JetBrainsJvmApplicationPlugin : Plugin<Project> {
                 .withUnsafeApplyAction()
                 .withUnsafeDefinition()
                 .withBuildModelImplementationType(DefaultJvmApplicationBuildModel::class.java)
+                .withNestedBuildModelImplementationType(JvmApplicationBuildModel::class.java, DefaultJvmApplicationBuildModel::class.java)
         }
     }
 
@@ -99,6 +100,15 @@ public abstract class JetBrainsJvmApplicationPlugin : Plugin<Project> {
                 definition,
                 buildModel,
             )
+
+            val packagingBuildModel = context.getBuildModel(definition.packaging)
+            // Add applications and compilation units created so far
+            packagingBuildModel.applications.addAll(buildModel.applications)
+            packagingBuildModel.compilationUnits.addAll(buildModel.compilationUnits)
+            // Propagate any applications and/or compilation units created later (by other project feature plugins)
+            // TODO: make the propagating connection bidirectional
+            buildModel.applications.whenObjectAdded(packagingBuildModel.applications::add)
+            buildModel.compilationUnits.whenObjectAdded(packagingBuildModel.compilationUnits::add)
         }
 
         private fun KotlinJvmExtension.bindMainCompilation(

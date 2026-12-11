@@ -22,7 +22,7 @@ public interface JvmApplicationProjectType : Definition<JvmApplicationBuildModel
      * Describes how the application should be packaged.
      */
     @get:Nested
-    public val packaging: CommonPackagingExtension
+    public val packaging: JvmApplicationPackagingExtension
 
     @get:Nested
     public val testing: JvmApplicationTestingExtension
