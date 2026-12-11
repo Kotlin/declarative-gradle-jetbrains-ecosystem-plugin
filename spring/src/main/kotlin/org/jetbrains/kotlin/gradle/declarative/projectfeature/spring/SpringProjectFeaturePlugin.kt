@@ -13,6 +13,7 @@ import org.gradle.features.binding.ProjectFeatureApplyAction
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.CommonPackagingExtension
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationDependenciesExtension
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationProjectType
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.PackagingExtension
@@ -120,7 +121,7 @@ public class SpringProjectFeaturePlugin : Plugin<Project> {
     }
 
     internal abstract class SpringPackagingProjectFeatureApplyAction :
-            ProjectFeatureApplyAction<SpringPackagingDefinition, SpringPackagingBuildModel, PackagingExtension> {
+            ProjectFeatureApplyAction<SpringPackagingDefinition, SpringPackagingBuildModel, CommonPackagingExtension> {
 
         @get:Inject
         abstract val pluginManager: PluginManager
@@ -132,7 +133,7 @@ public class SpringProjectFeaturePlugin : Plugin<Project> {
             context: ProjectFeatureApplicationContext,
             definition: SpringPackagingDefinition,
             buildModel: SpringPackagingBuildModel,
-            parentDefinition: PackagingExtension
+            parentDefinition: CommonPackagingExtension
         ) {
             pluginManager.apply("org.springframework.boot")
 

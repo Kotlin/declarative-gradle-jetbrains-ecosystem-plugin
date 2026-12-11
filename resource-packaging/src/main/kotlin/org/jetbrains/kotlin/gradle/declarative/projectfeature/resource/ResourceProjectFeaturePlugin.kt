@@ -13,6 +13,7 @@ import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
 import org.gradle.language.jvm.tasks.ProcessResources
+import org.jetbrains.kotlin.gradle.declarative.common.definitions.CommonPackagingExtension
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.PackagingExtension
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationDependenciesExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -52,7 +53,7 @@ public abstract class ResourceProjectFeaturePlugin : Plugin<Project> {
     }
 
     internal abstract class ResourceBindingPackagingApplyAction :
-        ProjectFeatureApplyAction<PackageAsResourceDefinition, BuildModel.None, PackagingExtension> {
+        ProjectFeatureApplyAction<PackageAsResourceDefinition, BuildModel.None, CommonPackagingExtension> {
 
         @get:Inject
         abstract val pluginManager: PluginManager
@@ -66,7 +67,7 @@ public abstract class ResourceProjectFeaturePlugin : Plugin<Project> {
             context: ProjectFeatureApplicationContext,
             definition: PackageAsResourceDefinition,
             buildModel: BuildModel.None,
-            parentDefinition: PackagingExtension
+            parentDefinition: CommonPackagingExtension
         ) {
             logger.info("Applying resource packaging project feature")
 
