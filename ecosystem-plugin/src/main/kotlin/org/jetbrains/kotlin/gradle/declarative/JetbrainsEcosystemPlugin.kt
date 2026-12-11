@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.gradle.declarative.extensions.ComposeAndroidApplicat
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.androidecosystem.AndroidEcosystemProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeJvmApplicationProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeLibraryProjectFeaturePlugin
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.DesktopPackagingProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.distribution.DistributionProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.iosframework.IosFrameworkPublishingProjectFeaturePlugin
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.kotlinserialization.KotlinSerializationProjectFeaturePlugin
@@ -37,6 +38,7 @@ import javax.inject.Inject
     ComposeLibraryProjectFeaturePlugin::class,
     ComposeAndroidApplicationProjectFeaturePlugin::class,
     ComposeJvmApplicationProjectFeaturePlugin::class,
+    DesktopPackagingProjectFeaturePlugin::class,
 )
 public abstract class JetbrainsEcosystemPlugin : Plugin<Settings> {
 
