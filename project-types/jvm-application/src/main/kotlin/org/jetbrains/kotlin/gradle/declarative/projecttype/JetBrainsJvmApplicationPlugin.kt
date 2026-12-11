@@ -49,6 +49,7 @@ public abstract class JetBrainsJvmApplicationPlugin : Plugin<Project> {
                 .withUnsafeApplyAction()
                 .withUnsafeDefinition()
                 .withBuildModelImplementationType(DefaultJvmApplicationBuildModel::class.java)
+                .withNestedBuildModelImplementationType(JvmApplicationBuildModel::class.java, DefaultJvmApplicationBuildModel::class.java)
         }
     }
 
@@ -99,6 +100,33 @@ public abstract class JetBrainsJvmApplicationPlugin : Plugin<Project> {
                 definition,
                 buildModel,
             )
+
+            val packagingBuildModel = context.getBuildModel(definition.packaging)
+            packagingBuildModel connectTo buildModel
+        }
+
+        private infix fun JvmApplicationBuildModel.connectTo(other: JvmApplicationBuildModel) {
+            // Add applications and compilation units created so far
+            applications.addAll(other.applications)
+            compilationUnits.addAll(other.compilationUnits)
+            // Propagate any applications and/or compilation units created later (by other project feature plugins)
+            applications.whenObjectAdded { application ->
+                if (application in other.applications) return@whenObjectAdded
+                other.applications.add(application)
+            }
+            compilationUnits.whenObjectAdded { compilationUnit ->
+                if (compilationUnit in other.compilationUnits) return@whenObjectAdded
+                other.compilationUnits.add(compilationUnit)
+            }
+            // And vice versa...
+            other.applications.whenObjectAdded { application ->
+                if (application in applications) return@whenObjectAdded
+                applications.add(application)
+            }
+            other.compilationUnits.whenObjectAdded { compilationUnit ->
+                if (compilationUnit in compilationUnits) return@whenObjectAdded
+                compilationUnits.add(compilationUnit)
+            }
         }
 
         private fun KotlinJvmExtension.bindMainCompilation(
@@ -203,7 +231,6 @@ public abstract class JetBrainsJvmApplicationPlugin : Plugin<Project> {
             jvmCompilationUnit: JvmCompilationUnit,
         ) {
             buildModel.applications.create(jvmCompilationUnit.name) { application ->
-                application as DefaultJvmApplication
                 application.mainClassName.convention(definition.mainClass)
                 application.applicationName.convention(definition.name.orElse(project.name))
                 application.moduleName.convention(definition.moduleName)

@@ -12,8 +12,7 @@ import org.gradle.features.binding.ProjectFeatureApplyAction
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.CommonPackagingExtension
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.PackagingExtension
+import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationPackagingExtension
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -35,7 +34,7 @@ public class DistributionProjectFeaturePlugin : Plugin<Project> {
         }
     }
 
-    internal abstract class DistributionProjectFeatureApplyAction : ProjectFeatureApplyAction<DistributionDefinition, DistributionBuildModel, CommonPackagingExtension> {
+    internal abstract class DistributionProjectFeatureApplyAction : ProjectFeatureApplyAction<DistributionDefinition, DistributionBuildModel, JvmApplicationPackagingExtension> {
 
         @get:Inject
         abstract val pluginManager: PluginManager
@@ -49,7 +48,7 @@ public class DistributionProjectFeaturePlugin : Plugin<Project> {
             context: ProjectFeatureApplicationContext,
             definition: DistributionDefinition,
             buildModel: DistributionBuildModel,
-            parentDefinition: CommonPackagingExtension
+            parentDefinition: JvmApplicationPackagingExtension
         ) {
             logger.info("Applying distribution project feature")
 
