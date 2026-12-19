@@ -14,10 +14,7 @@ import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.desktop.DesktopExtension
-import org.jetbrains.compose.desktop.application.dsl.JvmMacOSPlatformSettings
-import org.jetbrains.compose.desktop.application.dsl.LinuxPlatformSettings
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.compose.desktop.application.dsl.WindowsPlatformSettings
+import org.jetbrains.compose.desktop.application.dsl.JvmApplicationDistributions
 import org.jetbrains.compose.desktop.application.tasks.AbstractNotarizationTask
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.buildmodels.DesktopPackagingBuildModel
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.buildmodels.withDefaultDesktopPackagingBuildModel
@@ -88,54 +85,60 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
                         distributions.description = definition.description.orNull
                         distributions.vendor = definition.vendor.orNull
                         distributions.licenseFile.convention(definition.licence)
+
                         definition.additionalRuntimeModules.orNull?.let {
                             if (it.isEmpty()) return@let
                             distributions.modules.clear()
                             distributions.modules.addAll(it)
                         }
-                        val targetFormats = mutableSetOf<TargetFormat>()
-                        context(targetFormats) {
-                            buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
+
+                        context(distributions) {
+                            val platforms = buildModel.enabledPlatforms.getOrElse(emptySet()).also {
+                                when {
+                                    it.singleOrNull() != DesktopPlatform.currentPlatform ->
+                                        buildModel.problems.reportMultipleDesktopPlatformsSpecified(it)
+                                }
+                            }
+                            platforms.forEach { platform ->
                                 when (platform) {
-                                    DesktopPlatform.linux -> definition.linuxPlatform.configurePlatform(distributions.linux)
-                                    DesktopPlatform.macos -> definition.macosPlatform.configurePlatform(distributions.macOS)
-                                    DesktopPlatform.windows -> definition.windowsPlatform.configurePlatform(distributions.windows)
+                                    DesktopPlatform.linux -> definition.linuxPlatform.configurePlatform()
+                                    DesktopPlatform.macos -> definition.macosPlatform.configurePlatform()
+                                    DesktopPlatform.windows -> definition.windowsPlatform.configurePlatform()
                                 }
                             }
                         }
-                        distributions.targetFormats = targetFormats
                     }
                 }
             }
         }
 
-        context(targetFormats: MutableSet<TargetFormat>)
+        context(desktopDistributions: JvmApplicationDistributions)
         private inline fun <reified P, T : PlatformPackagingExtension<P, *>> T.configurePlatform(
             action: T.() -> Unit
         ) where P : DesktopPlatformDistribution, P : Enum<P> {
-            distributions.getOrElse(enumEntries<P>())
+            desktopDistributions.targetFormats += distributions.getOrElse(enumEntries<P>())
                 .ifEmpty { enumEntries<P>() }
-                .forEach { targetFormats += it.format }
+                .mapTo(mutableSetOf(), DesktopPlatformDistribution::format)
             action()
         }
 
-        context(targetFormats: MutableSet<TargetFormat>)
-        private fun LinuxPackagingExtension.configurePlatform(settings: LinuxPlatformSettings) =
+        context(desktopDistributions: JvmApplicationDistributions)
+        private fun LinuxPackagingExtension.configurePlatform() =
             configurePlatform {
-                settings.iconFile.convention(icon)
-                settings.shortcut = createShortcut.getOrElse(false)
-                settings.appCategory = category.orNull
-                settings.menuGroup = menuGroup.orNull
+                desktopDistributions.linux.iconFile.convention(icon)
+                desktopDistributions.linux.shortcut = createShortcut.getOrElse(false)
+                desktopDistributions.linux.appCategory = category.orNull
+                desktopDistributions.linux.menuGroup = menuGroup.orNull
             }
 
-        context(targetFormats: MutableSet<TargetFormat>)
-        private fun MacosPackagingExtension.configurePlatform(settings: JvmMacOSPlatformSettings) =
+        context(desktopDistributions: JvmApplicationDistributions)
+        private fun MacosPackagingExtension.configurePlatform() =
             configurePlatform {
-                settings.iconFile.convention(icon)
-                settings.bundleID = project.group.toString()
-                settings.minimumSystemVersion = minimumMacosVersion.orNull
-                settings.appCategory = category.orNull?.rawName
-                settings.signing {
+                desktopDistributions.macOS.iconFile.convention(icon)
+                desktopDistributions.macOS.bundleID = project.group.toString()
+                desktopDistributions.macOS.minimumSystemVersion = minimumMacosVersion.orNull
+                desktopDistributions.macOS.appCategory = category.orNull?.rawName
+                desktopDistributions.macOS.signing {
                     it.sign.convention(signing.enable.orElse(false))
                     it.identity.convention(signing.identity)
                     it.keychain.convention(signing.keychainPath)
@@ -159,15 +162,15 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
                 }
             }
 
-        context(targetFormats: MutableSet<TargetFormat>)
-        private fun WindowsPackagingExtension.configurePlatform(settings: WindowsPlatformSettings) =
+        context(desktopDistributions: JvmApplicationDistributions)
+        private fun WindowsPackagingExtension.configurePlatform() =
             configurePlatform {
-                settings.iconFile.convention(icon)
-                settings.shortcut = createShortcut.getOrElse(false)
-                settings.console = runWithConsole.getOrElse(false)
-                settings.dirChooser = chooseInstallDirectory.getOrElse(false)
-                settings.perUserInstall = localUserInstallation.getOrElse(false)
-                settings.menuGroup = menuGroup.orNull
+                desktopDistributions.windows.iconFile.convention(icon)
+                desktopDistributions.windows.shortcut = createShortcut.getOrElse(false)
+                desktopDistributions.windows.console = runWithConsole.getOrElse(false)
+                desktopDistributions.windows.dirChooser = chooseInstallDirectory.getOrElse(false)
+                desktopDistributions.windows.perUserInstall = localUserInstallation.getOrElse(false)
+                desktopDistributions.windows.menuGroup = menuGroup.orNull
             }
 
         private inline fun withJvm(crossinline action: KotlinJvmExtension.() -> Unit) =

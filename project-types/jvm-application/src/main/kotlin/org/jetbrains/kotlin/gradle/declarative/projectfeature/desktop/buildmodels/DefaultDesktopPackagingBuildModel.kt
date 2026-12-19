@@ -5,6 +5,7 @@ import org.gradle.api.model.ObjectFactory
 import org.gradle.api.problems.ProblemId
 import org.gradle.api.problems.Problems
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.DesktopPackagingBindingBuilder
+import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definitions.DesktopPlatform
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
@@ -32,6 +33,9 @@ internal abstract class DefaultDesktopPackagingProblems
     private val unableToFindMainApplication: ProblemId =
         problemGroup.problemId("unable-to-find-main-application")
 
+    private val multipleDesktopPlatformsSpecified: ProblemId =
+        problemGroup.problemId("multiple-desktop-platforms-specified")
+
     override fun reportMissingComposeProjectFeature(): Nothing =
         throw problems.reporter.throwing(
             GradleException("Missing a `compose { ... }` extension in a `jvmApplication` with a `desktop { ... }` packaging extension!"),
@@ -54,5 +58,15 @@ internal abstract class DefaultDesktopPackagingProblems
                 Internal error: Unable to find the JVM application belonging to the `main` compilation unit.
             """.trimIndent())
             // TODO: add solution description
+        }
+
+    override fun reportMultipleDesktopPlatformsSpecified(platforms: Set<DesktopPlatform>) =
+        problems.reporter.report(multipleDesktopPlatformsSpecified) {
+            it.details("""
+                Multiple desktop platforms for packaging specified: ${platforms.joinToString(", ")}
+            """.trimIndent())
+            it.solution("""
+                To package the application for different platforms than the current one (${DesktopPlatform.currentPlatform}), you must build the application on each specific platform individually!
+            """.trimIndent())
         }
 }
