@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.gradle.declarative.projectfeature.desktop.definition
 import org.jetbrains.kotlin.gradle.declarative.projecttype.JvmApplicationPackagingExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
 import org.jetbrains.kotlin.gradle.utils.named
+import org.jetbrains.kotlin.konan.target.HostManager
 import javax.inject.Inject
 import kotlin.enums.enumEntries
 
@@ -93,11 +94,13 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
                             distributions.modules.addAll(it)
                         }
                         val targetFormats = mutableSetOf<TargetFormat>()
-                        buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
-                            when (platform) {
-                                DesktopPlatform.linux -> definition.linuxPlatform.configurePlatform(targetFormats, distributions.linux)
-                                DesktopPlatform.macos -> definition.macosPlatform.configurePlatform(targetFormats, distributions.macOS)
-                                DesktopPlatform.windows -> definition.windowsPlatform.configurePlatform(targetFormats, distributions.windows)
+                        context(targetFormats) {
+                            buildModel.enabledPlatforms.getOrElse(emptySet()).forEach { platform ->
+                                when (platform) {
+                                    DesktopPlatform.linux -> definition.linuxPlatform.configurePlatform(distributions.linux)
+                                    DesktopPlatform.macos -> definition.macosPlatform.configurePlatform(distributions.macOS)
+                                    DesktopPlatform.windows -> definition.windowsPlatform.configurePlatform(distributions.windows)
+                                }
                             }
                         }
                         distributions.targetFormats = targetFormats
@@ -106,8 +109,8 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             }
         }
 
+        context(targetFormats: MutableSet<TargetFormat>)
         private inline fun <reified P, T : PlatformPackagingExtension<P, *>> T.configurePlatform(
-            targetFormats: MutableSet<TargetFormat>,
             action: T.() -> Unit
         ) where P : DesktopPlatformDistribution, P : Enum<P> {
             distributions.getOrElse(enumEntries<P>())
@@ -116,58 +119,56 @@ public class DesktopPackagingProjectFeaturePlugin : Plugin<Project>, ProjectFeat
             action()
         }
 
-        private fun LinuxPackagingExtension.configurePlatform(
-            targetFormats: MutableSet<TargetFormat>,
-            settings: LinuxPlatformSettings
-        ) = configurePlatform(targetFormats) {
-            settings.iconFile.convention(icon)
-            settings.shortcut = createShortcut.getOrElse(false)
-            settings.appCategory = category.orNull
-            settings.menuGroup = menuGroup.orNull
-        }
+        context(targetFormats: MutableSet<TargetFormat>)
+        private fun LinuxPackagingExtension.configurePlatform(settings: LinuxPlatformSettings) =
+            configurePlatform {
+                settings.iconFile.convention(icon)
+                settings.shortcut = createShortcut.getOrElse(false)
+                settings.appCategory = category.orNull
+                settings.menuGroup = menuGroup.orNull
+            }
 
-        private fun MacosPackagingExtension.configurePlatform(
-            targetFormats: MutableSet<TargetFormat>,
-            settings: JvmMacOSPlatformSettings
-        ) = configurePlatform(targetFormats) {
-            settings.iconFile.convention(icon)
-            settings.bundleID = project.group.toString()
-            settings.minimumSystemVersion = minimumMacosVersion.orNull
-            settings.appCategory = category.orNull?.rawName
-            settings.signing {
-                it.sign.convention(signing.enable.orElse(false))
-                it.identity.convention(signing.identity)
-                it.keychain.convention(signing.keychainPath)
+        context(targetFormats: MutableSet<TargetFormat>)
+        private fun MacosPackagingExtension.configurePlatform(settings: JvmMacOSPlatformSettings) =
+            configurePlatform {
+                settings.iconFile.convention(icon)
+                settings.bundleID = project.group.toString()
+                settings.minimumSystemVersion = minimumMacosVersion.orNull
+                settings.appCategory = category.orNull?.rawName
+                settings.signing {
+                    it.sign.convention(signing.enable.orElse(false))
+                    it.identity.convention(signing.identity)
+                    it.keychain.convention(signing.keychainPath)
 
-                // Enabling macOS notarization must be handled after the tasks have been registered
-                project.afterEvaluate { project ->
-                    distributions.orNull?.forEach { distribution ->
-                        val formatName = distribution.format.name.replaceFirstChar(Char::uppercase)
-                        // Configure the `default` build type task
-                        project.tasks.named<AbstractNotarizationTask>("notarize$formatName").configure { task ->
-                            task.enabled = signing.notarize.getOrElse(false)
-                        }
-                        // Configure the `release` build type task
-                        project.tasks.named<AbstractNotarizationTask>("notarizeRelease$formatName").configure { task ->
-                            task.enabled = signing.notarize.getOrElse(false)
+                    // Enabling macOS notarization must be handled after the tasks have been registered
+                    project.afterEvaluate { project ->
+                        // Disable notarization tasks for non-macOS platforms
+                        val notarize = HostManager.hostIsMac && signing.notarize.getOrElse(false)
+                        distributions.orNull?.forEach { distribution ->
+                            val formatName = distribution.format.name.replaceFirstChar(Char::uppercase)
+                            // Configure the `default` build type task
+                            project.tasks.named<AbstractNotarizationTask>("notarize$formatName").configure { task ->
+                                task.enabled = notarize
+                            }
+                            // Configure the `release` build type task
+                            project.tasks.named<AbstractNotarizationTask>("notarizeRelease$formatName").configure { task ->
+                                task.enabled = notarize
+                            }
                         }
                     }
                 }
             }
-        }
 
-        private fun WindowsPackagingExtension.configurePlatform(
-            targetFormats: MutableSet<TargetFormat>,
-            settings: WindowsPlatformSettings
-        ) = configurePlatform(targetFormats) {
-            settings.iconFile.convention(icon)
-            settings.shortcut = createShortcut.getOrElse(false)
-            settings.console = runWithConsole.getOrElse(false)
-            settings.dirChooser = chooseInstallDirectory.getOrElse(false)
-            settings.perUserInstall = localUserInstallation.getOrElse(false)
-            settings.menuGroup = menuGroup.orNull
-        }
-
+        context(targetFormats: MutableSet<TargetFormat>)
+        private fun WindowsPackagingExtension.configurePlatform(settings: WindowsPlatformSettings) =
+            configurePlatform {
+                settings.iconFile.convention(icon)
+                settings.shortcut = createShortcut.getOrElse(false)
+                settings.console = runWithConsole.getOrElse(false)
+                settings.dirChooser = chooseInstallDirectory.getOrElse(false)
+                settings.perUserInstall = localUserInstallation.getOrElse(false)
+                settings.menuGroup = menuGroup.orNull
+            }
 
         private inline fun withJvm(crossinline action: KotlinJvmExtension.() -> Unit) =
             pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
