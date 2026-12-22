@@ -19,6 +19,7 @@ dependencies {
     api(project(":resource-packaging"))
 
     implementation(libs.kotlin.gradle.plugin)
+    compileOnly(libs.android.kotlin.multiplatform)
 }
 
 gradlePlugin {
