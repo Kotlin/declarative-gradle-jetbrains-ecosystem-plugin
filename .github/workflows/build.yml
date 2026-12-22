@@ -38,8 +38,18 @@ jobs:
           with:
             cache-read-only: true
 
+        - name: Setup display server for Compose desktop tests
+          id: setup-xvfb
+          run: Xvfb :1 -screen 0 1600x1200x24 &
+
         - name: Run Generic Integration Tests
           run: ./gradlew :ecosystem-plugin:genericIntegrationTests
+          env:
+            DISPLAY: :1
+
+        - name: Close display server
+          if: success() || (failure() && steps.setup-xvfb.conclusion == 'success')
+          run: killall Xvfb
 
   macosx-integration-tests:
     needs: build

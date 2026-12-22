@@ -52,7 +52,7 @@ public abstract class ResourceProjectFeaturePlugin : Plugin<Project> {
     }
 
     internal abstract class ResourceBindingPackagingApplyAction :
-        ProjectFeatureApplyAction<PackageAsResourceDefinition, BuildModel.None, PackagingExtension> {
+        ProjectFeatureApplyAction<PackageAsResourceDefinition, BuildModel.None, PackagingExtension<*>> {
 
         @get:Inject
         abstract val pluginManager: PluginManager
@@ -66,7 +66,7 @@ public abstract class ResourceProjectFeaturePlugin : Plugin<Project> {
             context: ProjectFeatureApplicationContext,
             definition: PackageAsResourceDefinition,
             buildModel: BuildModel.None,
-            parentDefinition: PackagingExtension
+            parentDefinition: PackagingExtension<*>
         ) {
             logger.info("Applying resource packaging project feature")
 

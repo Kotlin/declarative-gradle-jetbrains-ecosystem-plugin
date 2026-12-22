@@ -21,4 +21,10 @@ interface TestVersions {
         const val NIGHTLY_BUILD = "16752335"
         const val ECOSYSTEM_PLUGIN = "9.6.0-dev"
     }
+
+    object Compose {
+        const val CURRENT = "1.13.0"
+
+        const val MATERIAL_3 = "1.5.0"
+    }
 }

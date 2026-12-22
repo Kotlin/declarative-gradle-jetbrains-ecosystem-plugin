@@ -36,7 +36,20 @@ public interface DesktopPackagingExtension : Definition<DesktopPackagingBuildMod
 }
 
 public enum class DesktopPlatform {
-    linux, macos, windows
+    linux, macos, windows;
+
+    internal companion object {
+
+        val currentPlatform: DesktopPlatform by lazy {
+            val platform = System.getProperty("os.name")
+            when {
+                platform.equals("Mac OS X", ignoreCase = true) -> macos
+                platform.startsWith("Win", ignoreCase = true) -> windows
+                platform.startsWith("Linux", ignoreCase = true) -> linux
+                else -> error("Unknown platform name: $platform")
+            }
+        }
+    }
 }
 
 @Suppress("UnstableApiUsage")

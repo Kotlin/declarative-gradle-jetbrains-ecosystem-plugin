@@ -28,6 +28,8 @@ import org.jetbrains.kotlin.gradle.declarative.common.buildtypes.JvmCompilationT
 import org.jetbrains.kotlin.gradle.declarative.common.buildtypes.JvmCompilationUnit
 import org.jetbrains.kotlin.gradle.declarative.common.buildtypes.JvmEcosystem
 import org.jetbrains.kotlin.gradle.declarative.common.buildtypes.KotlinJvmCompilationType
+import org.jetbrains.kotlin.gradle.declarative.common.utils.isComposeDesktopApplicationConfigured
+import org.jetbrains.kotlin.gradle.declarative.common.utils.postponedTaskProvider
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import java.util.Locale.getDefault
@@ -52,7 +54,7 @@ public interface JvmApplication : Named {
     public val runtimeOnlyConfiguration: Configuration
     public val runtimeClasspath: FileCollection
 
-    public val runTask: TaskProvider<JavaExec>
+    public val runTask: Provider<JavaExec>
     public val executionDirectory: DirectoryProperty
 }
 
@@ -62,7 +64,7 @@ internal abstract class DefaultJvmApplication @Inject constructor(
 ): JvmApplication {
     override fun getName(): String = jvmCompilationUnit.name
 
-    private val kotlinCompilation
+    protected val kotlinCompilation
         get() = (jvmCompilationUnit as DefaultJvmApplicationBuildModel.DefaultJvmCompilationUnit).kotlinCompilation
 
     override val runTask: TaskProvider<JavaExec> = kotlinCompilation.project.tasks.registerJvmApplicationRunTask()
@@ -74,28 +76,30 @@ internal abstract class DefaultJvmApplication @Inject constructor(
     override val runtimeClasspath: FileCollection
         get() = kotlinCompilation.runtimeDependencyFiles!!
 
-    private fun TaskContainer.registerJvmApplicationRunTask(): TaskProvider<JavaExec> =
-        register(runTaskName, JavaExec::class.java) { javaExecTask ->
-            javaExecTask.description = "Runs this project as a JVM application"
-            javaExecTask.group = ApplicationPlugin.APPLICATION_GROUP
+    protected open fun TaskContainer.registerJvmApplicationRunTask(): TaskProvider<JavaExec> =
+        register(runTaskName, JavaExec::class.java) { it.configureRunTask() }
 
-            val runtimeClasspath = objectFactory.fileCollection().from(
-                jvmCompilationUnit.outputs,
-                runtimeClasspath,
-            )
-            javaExecTask.classpath(runtimeClasspath)
-            javaExecTask.mainClass.value(mainClassName)
-            javaExecTask.mainModule.value(moduleName)
-            javaExecTask.jvmArguments.value(jvmArgs)
-            //TODO: javaExecTask.modularity.inferModulePath
-            javaExecTask.javaLauncher.convention(jdkLauncher)
-            javaExecTask.workingDir(
-                executionDirectory.map {
-                    it.asFile.mkdirs()
-                    it
-                }
-            )
-        }
+    protected fun JavaExec.configureRunTask() {
+        description = "Runs this project as a JVM application"
+        group = ApplicationPlugin.APPLICATION_GROUP
+
+        val runtimeClasspath = objectFactory.fileCollection().from(
+            jvmCompilationUnit.outputs,
+            runtimeClasspath,
+        )
+        classpath(runtimeClasspath)
+        mainClass.value(mainClassName)
+        mainModule.value(moduleName)
+        jvmArguments.value(jvmArgs)
+        //TODO: javaExecTask.modularity.inferModulePath
+        javaLauncher.convention(jdkLauncher)
+        workingDir(
+            executionDirectory.map {
+                it.asFile.mkdirs()
+                it
+            }
+        )
+    }
 
     private val JvmApplication.runTaskName
         get() = if (name == KotlinCompilation.MAIN_COMPILATION_NAME) "run" else "run${
@@ -105,6 +109,24 @@ internal abstract class DefaultJvmApplication @Inject constructor(
                 ) else it.toString()
             }
         }"
+}
+
+internal abstract class MainJvmApplication @Inject constructor(
+    jvmCompilationUnit: JvmCompilationUnit,
+    objectFactory: ObjectFactory,
+) : DefaultJvmApplication(jvmCompilationUnit, objectFactory) {
+    // Important: we instantiate a postponed task provider that allows `run` task configuration before its registration
+    // after the project's evaluation!
+    //
+    // This is necessary for configuring the `run` Compose desktop task, which is registered after project evaluation,
+    // whilst the project type plugin requires (any) `run` task to be registered at (declarative) binding time
+    override fun TaskContainer.registerJvmApplicationRunTask(): TaskProvider<JavaExec> =
+        postponedTaskProvider(
+            project = kotlinCompilation.project,
+            taskName = "run",
+            skipRegistration = { it.isComposeDesktopApplicationConfigured() },
+            configureFn = { it.configureRunTask() }
+        )
 }
 
 @Suppress("UnstableApiUsage")
@@ -120,9 +142,13 @@ internal abstract class DefaultJvmApplicationBuildModel @Inject constructor(
     @Suppress("UNCHECKED_CAST")
     override val applications: NamedDomainObjectContainer<JvmApplication> = objectFactory
         .domainObjectContainer(JvmApplication::class.java) { name ->
+            val applicationType = when (name) {
+                KotlinCompilation.MAIN_COMPILATION_NAME -> MainJvmApplication::class
+                else -> DefaultJvmApplication::class
+            }
             val jvmCompilationUnit = compilationUnits.findByName(name)
                 ?: throw IllegalStateException("Could not find compilation unit '$name' to create application")
-            objectFactory.newInstance(DefaultJvmApplication::class.java, jvmCompilationUnit)
+            objectFactory.newInstance(applicationType.java, jvmCompilationUnit)
         }
 
     override val problemGroup: ProblemGroup = problems.groups.others.group("jvmApplication")

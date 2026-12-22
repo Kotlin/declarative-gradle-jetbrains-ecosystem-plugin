@@ -7,4 +7,7 @@ import org.gradle.features.binding.Definition
  * Describes how the application should be packaged.
  */
 @Suppress("UnstableApiUsage")
-public interface PackagingExtension : Definition<BuildModel.None>
+public interface PackagingExtension<B : BuildModel> : Definition<B>
+
+@Suppress("UnstableApiUsage")
+public interface CommonPackagingExtension : PackagingExtension<BuildModel.None>

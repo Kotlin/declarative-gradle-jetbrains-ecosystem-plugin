@@ -15,4 +15,8 @@ public interface DesktopPackagingBuildModel : BuildModel {
 public interface DesktopPackagingProblems {
 
     public fun reportMissingComposeProjectFeature(): Nothing
+
+    public fun reportUnableToFindMainApplication(): Nothing
+
+    public fun reportMultipleDesktopPlatformsSpecified(platforms: Set<DesktopPlatform>)
 }

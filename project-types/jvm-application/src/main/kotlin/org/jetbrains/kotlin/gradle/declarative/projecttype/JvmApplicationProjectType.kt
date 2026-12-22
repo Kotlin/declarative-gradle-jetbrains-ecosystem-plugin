@@ -4,7 +4,6 @@ import org.gradle.api.tasks.Nested
 import org.gradle.features.binding.Definition
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.compilation.JavaJvmCompilationExtension
 import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.jvm.JvmEcosystemDefinition
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.PackagingExtension
 
 @Suppress("UnstableApiUsage")
 public interface JvmApplicationProjectType : Definition<JvmApplicationBuildModel>,
@@ -21,7 +20,7 @@ public interface JvmApplicationProjectType : Definition<JvmApplicationBuildModel
      * Describes how the application should be packaged.
      */
     @get:Nested
-    public val packaging: PackagingExtension
+    public val packaging: JvmApplicationPackagingExtension
 
     @get:Nested
     public val testing: JvmApplicationTestingExtension
