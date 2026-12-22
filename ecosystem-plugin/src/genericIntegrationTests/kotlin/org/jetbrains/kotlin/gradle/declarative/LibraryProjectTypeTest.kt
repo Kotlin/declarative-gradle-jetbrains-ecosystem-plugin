@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.gradle.declarative.testDsl.jdk21Info
 import org.jetbrains.kotlin.gradle.declarative.testDsl.project
 import org.jetbrains.kotlin.gradle.declarative.testDsl.source
 import org.junit.jupiter.api.DisplayName
+import java.nio.file.Paths
 import kotlin.io.path.writeText
 
 @DisplayName("Library project type")
@@ -685,10 +686,10 @@ class LibraryProjectTypeTest : BaseTest() {
     @DisplayName("Android platform")
     @GradleTest
     fun testAndroidPlatform(gradleVersion: GradleVersion) {
-        project(
-            "base-ecosystem-project",
-            gradleVersion,
-        ) {
+        // Clean the Test Kit caches just in case another test with the flag disabled was executed earlier
+        Paths.get(".").resolve("build/testKitCache/").toFile().deleteRecursively()
+
+        project("base-ecosystem-project", gradleVersion) {
             gradleProperties.writeText(
                 """
                 |android.experimental.declarative=true
@@ -776,10 +777,7 @@ class LibraryProjectTypeTest : BaseTest() {
     @DisplayName("Android platform: missing `com.android.ecosystem` plugin")
     @GradleTest
     fun testMissingAndroidEcosystemDependency(gradleVersion: GradleVersion) {
-        project(
-            "base-ecosystem-project",
-            gradleVersion,
-        ) {
+        project("base-ecosystem-project", gradleVersion) {
             buildGradleDcl.writeText(
                 //language=declarative
                 """

@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, matej.tomasek/compose-plugin-dsl-copy ]
   pull_request:
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
             cache-read-only: true
 
         - name: Run Generic Integration Tests
-          run: ./gradlew :ecosystem-plugin:genericIntegrationTests
+          run: ./gradlew :ecosystem-plugin:genericIntegrationTests --info
 
   macosx-integration-tests:
     needs: build
