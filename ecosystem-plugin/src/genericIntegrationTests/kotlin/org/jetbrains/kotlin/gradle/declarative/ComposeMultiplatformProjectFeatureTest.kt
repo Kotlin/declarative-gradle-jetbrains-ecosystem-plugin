@@ -204,7 +204,7 @@ class ComposeMultiplatformProjectFeatureTest : BaseTest() {
                 )
             }
 
-            build("build", "--clean") {
+            build("build", fixAndroidEcosystemDeclarativeResolution = true) {
                 assertTasksExecuted(":shared:copyAndroidMainComposeResourcesToAndroidAssets")
                 assertTasksExecuted(":shared:build")
                 assertTasksExecuted(":androidApp:build")

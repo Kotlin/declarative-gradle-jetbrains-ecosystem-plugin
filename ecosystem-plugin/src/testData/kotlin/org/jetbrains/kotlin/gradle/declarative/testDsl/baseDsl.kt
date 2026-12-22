@@ -100,6 +100,7 @@ fun TestProject.build(
     environmentVariables: EnvironmentalVariables = this.environmentVariables,
     inputStream: InputStream? = null,
     forwardBuildOutput: Boolean = enableGradleDebug.toBooleanFlag(),
+    fixAndroidEcosystemDeclarativeResolution: Boolean = false,
     gradleRunnerAction: GradleRunner.() -> BuildResult = GradleRunner::build,
     assertions: BuildResult.() -> Unit = {},
 ) = buildWithAction(
@@ -115,6 +116,7 @@ fun TestProject.build(
         enableKotlinDaemonMemoryLimitInMb = enableKotlinDaemonMemoryLimitInMb,
         environmentVariables = environmentVariables,
         forwardBuildOutput = forwardBuildOutput,
+        fixAndroidEcosystemDeclarativeResolution = fixAndroidEcosystemDeclarativeResolution
     ),
     assertions = assertions,
     inputStream = inputStream,
@@ -137,6 +139,7 @@ fun TestProject.buildAndFail(
     environmentVariables: EnvironmentalVariables = this.environmentVariables,
     inputStream: InputStream? = null,
     forwardBuildOutput: Boolean = enableGradleDebug.toBooleanFlag(),
+    fixAndroidEcosystemDeclarativeResolution: Boolean = false,
     assertions: BuildResult.() -> Unit = {},
 ) = buildWithAction(
     parameters = BuildParameterization(
@@ -151,6 +154,7 @@ fun TestProject.buildAndFail(
         enableKotlinDaemonMemoryLimitInMb = enableKotlinDaemonMemoryLimitInMb,
         environmentVariables = environmentVariables,
         forwardBuildOutput = forwardBuildOutput,
+        fixAndroidEcosystemDeclarativeResolution = fixAndroidEcosystemDeclarativeResolution
     ),
     assertions = assertions,
     inputStream = inputStream,
@@ -170,6 +174,7 @@ private data class BuildParameterization(
     val environmentVariables: EnvironmentalVariables,
     /** If `true`, enable [GradleRunner.forwardOutput]. */
     val forwardBuildOutput: Boolean = enableGradleDebug.toBooleanFlag(),
+    val fixAndroidEcosystemDeclarativeResolution: Boolean
 )
 
 private fun TestProject.buildWithAction(
@@ -197,7 +202,8 @@ private fun TestProject.buildWithAction(
             enableKotlinDaemonMemoryLimitInMb = enableKotlinDaemonMemoryLimitInMb,
             connectSubprocessVMToDebugger = connectSubprocessVMToDebugger,
             gradleVersion = gradleVersion,
-            kotlinDaemonDebugPort = kotlinDaemonDebugPort
+            kotlinDaemonDebugPort = kotlinDaemonDebugPort,
+            fixAndroidEcosystemDeclarativeResolution = fixAndroidEcosystemDeclarativeResolution
         )
         val gradleRunnerForBuild = gradleRunner
             .also { if (forwardBuildOutput) it.forwardOutput() }
@@ -378,9 +384,10 @@ private fun commonBuildSetup(
     connectSubprocessVMToDebugger: Boolean,
     gradleVersion: GradleVersion,
     kotlinDaemonDebugPort: Int? = null,
+    fixAndroidEcosystemDeclarativeResolution: Boolean,
 ): List<String> {
     val gradleJvmOptions =
-        collectGradleJvmOptions(enableGradleDaemonMemoryLimitInMb, connectSubprocessVMToDebugger)
+        collectGradleJvmOptions(enableGradleDaemonMemoryLimitInMb, connectSubprocessVMToDebugger, fixAndroidEcosystemDeclarativeResolution)
     val kotlinDaemonJvmArgs = collectKotlinJvmArgs(enableKotlinDaemonMemoryLimitInMb, kotlinDaemonDebugPort)
 
     /**
@@ -432,6 +439,7 @@ private fun jdkToolchainConfiguration(): List<String> {
 private fun collectGradleJvmOptions(
     enableGradleDaemonMemoryLimitInMb: Int?,
     connectSubprocessVMToDebugger: Boolean,
+    fixAndroidEcosystemDeclarativeResolution: Boolean,
 ): List<String> = buildList {
     // Limiting Gradle daemon heap size to reduce memory pressure on CI agents
     if (enableGradleDaemonMemoryLimitInMb != null) {
@@ -444,6 +452,13 @@ private fun collectGradleJvmOptions(
      */
     if (connectSubprocessVMToDebugger) {
         add("-agentlib:jdwp=transport=dt_socket,server=n,suspend=n,address=${EnableGradleDebug.LOOPBACK_IP}:${EnableGradleDebug.PORT_FOR_DEBUGGING_KGP_IT_WITH_ENVS}")
+    }
+    /**
+     * This option is necessary for correct resolution of Android Ecosystem declarative interfaces in DCL.
+     * We enable it for tests where the project applies `com.android.ecosystem` plugin and uses its definitions
+     */
+    if (fixAndroidEcosystemDeclarativeResolution) {
+        add("-Dkotlin.reflect.jvm.useK1Implementation=true")
     }
 }
 

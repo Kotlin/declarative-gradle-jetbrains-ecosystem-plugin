@@ -65,7 +65,7 @@ fun BuildResult.assertAnyTaskHasBeenExecuted(taskPaths: Set<String>) {
     }
 }
 
-fun BuildResult.assertNoToBeExecutedTaskFailed() {
+fun BuildResult.assertAllToBeExecutedTasksPassed() {
     val toBeExecuted = "(?:^Tasks to be executed: \\[|\\G(?!^), )task '(?<path>:\\w+)'(?:]$)?"
         .toRegex(RegexOption.MULTILINE)
         .findAll(output)

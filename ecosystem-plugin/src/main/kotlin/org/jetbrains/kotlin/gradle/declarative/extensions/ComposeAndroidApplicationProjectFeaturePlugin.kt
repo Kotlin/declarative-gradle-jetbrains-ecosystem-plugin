@@ -7,7 +7,7 @@ import org.gradle.features.annotations.BindsProjectFeature
 import org.gradle.features.binding.ProjectFeatureBinding
 import org.gradle.features.binding.ProjectFeatureBindingBuilder
 import org.gradle.features.dsl.bindProjectFeature
-import org.jetbrains.kotlin.gradle.declarative.common.definitions.ecosystem.android.whenAGPAvailable
+import org.jetbrains.kotlin.gradle.declarative.common.utils.whenAGPAvailable
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeDefinition
 import org.jetbrains.kotlin.gradle.declarative.projectfeature.compose.ComposeProjectFeatureApplyAction
 

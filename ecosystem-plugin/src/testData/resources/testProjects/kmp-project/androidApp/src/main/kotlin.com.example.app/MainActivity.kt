@@ -9,7 +9,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val textView = findViewById(R.id.textView) as TextView
+        val textView = findViewById<TextView>(R.id.textView)
         textView.text = "Example App!"
     }
 }

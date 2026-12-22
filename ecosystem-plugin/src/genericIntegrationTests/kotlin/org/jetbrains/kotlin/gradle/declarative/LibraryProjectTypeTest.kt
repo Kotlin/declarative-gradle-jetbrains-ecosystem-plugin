@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.declarative.testDsl.BuildOptions
 import org.jetbrains.kotlin.gradle.declarative.testDsl.GradleTest
 import org.jetbrains.kotlin.gradle.declarative.testDsl.TestVersions
 import org.jetbrains.kotlin.gradle.declarative.testDsl.assertCompilerArgument
-import org.jetbrains.kotlin.gradle.declarative.testDsl.assertNoToBeExecutedTaskFailed
+import org.jetbrains.kotlin.gradle.declarative.testDsl.assertAllToBeExecutedTasksPassed
 import org.jetbrains.kotlin.gradle.declarative.testDsl.assertOutputContains
 import org.jetbrains.kotlin.gradle.declarative.testDsl.assertTasksExecuted
 import org.jetbrains.kotlin.gradle.declarative.testDsl.build
@@ -766,9 +766,9 @@ class LibraryProjectTypeTest : BaseTest() {
                 """.trimMargin()
             }
 
-            build("build") {
+            build("build", fixAndroidEcosystemDeclarativeResolution = true) {
                 assertTasksExecuted(":assembleAndroidMain", ":build")
-                assertNoToBeExecutedTaskFailed()
+                assertAllToBeExecutedTasksPassed()
             }
         }
     }
