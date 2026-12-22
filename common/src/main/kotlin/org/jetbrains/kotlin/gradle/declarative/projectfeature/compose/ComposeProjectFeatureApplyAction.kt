@@ -8,11 +8,13 @@ import org.gradle.features.binding.BuildModel
 import org.gradle.features.binding.Definition
 import org.gradle.features.binding.ProjectFeatureApplicationContext
 import org.gradle.features.binding.ProjectFeatureApplyAction
+import org.gradle.features.binding.ProjectFeatureBindingBuilder
+import org.gradle.features.dsl.bindProjectFeature
 import org.jetbrains.compose.ComposeExtension
 import javax.inject.Inject
 
 @Suppress("UnstableApiUsage")
-public abstract class ComposeProjectFeatureApplyAction<D : ComposeDefinition, P : Definition<*>> : ProjectFeatureApplyAction<D, BuildModel.None, P> {
+public abstract class ComposeProjectFeatureApplyAction<D : ComposeDefinition, P : Definition<*>> : ProjectFeatureApplyAction<D, ComposeBuildModel, P> {
 
     @get:Inject
     protected abstract val pluginManager: PluginManager
@@ -25,7 +27,7 @@ public abstract class ComposeProjectFeatureApplyAction<D : ComposeDefinition, P 
     override fun apply(
         context: ProjectFeatureApplicationContext,
         definition: D,
-        buildModel: BuildModel.None,
+        buildModel: ComposeBuildModel,
         parentDefinition: P
     ) {
         logger.info("Applying Compose Multiplatform project feature to the project.")
@@ -43,4 +45,12 @@ public abstract class ComposeProjectFeatureApplyAction<D : ComposeDefinition, P 
             project.extensions.getByType(ComposeExtension::class.java).action()
         }
     }
+}
+
+@Suppress("UnstableApiUsage")
+public inline fun <reified P : Definition<*>, reified A : ComposeProjectFeatureApplyAction<ComposeDefinition, P>> ProjectFeatureBindingBuilder.bindComposeProjectFeature() {
+    bindProjectFeature("compose", A::class)
+        .withDefaultComposeBuildModel()
+        .withUnsafeDefinition()
+        .withUnsafeApplyAction()
 }

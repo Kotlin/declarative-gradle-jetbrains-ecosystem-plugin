@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.kotlin.gradle.plugin.serialization)
     compileOnly(libs.android.kotlin.multiplatform)
     compileOnly(libs.jetbrains.compose)
+    compileOnly(libs.compose.compiler)
 }
 
 commonPublishing {
