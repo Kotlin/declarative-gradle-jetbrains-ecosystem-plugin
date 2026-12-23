@@ -2,7 +2,7 @@ package org.jetbrains.kotlin.gradle.declarative.testDsl
 
 interface TestVersions {
     object Gradle {
-        const val G_9_9 = "9.9.3"
+        const val G_9_9 = "9.9.4"
 
         const val MIN_SUPPORTED = G_9_9
         const val MAX_SUPPORTED = G_9_9
